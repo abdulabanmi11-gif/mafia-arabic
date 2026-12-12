@@ -1,0 +1,1884 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>مافيا أونلاين</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #1b1a3a; --card: #29284f; --text: #f4f1ea; --muted: #aaa7c9; --accent: #ffb547; --on: #1b1a3a; --danger: #ff5d6c; --ok: #4ad295; }
+body.night { --bg: #070b1c; --card: #121a36; --accent: #8fa8ff; --on: #070b1c; }
+body.day { --bg: #fbf3e4; --card: #ffffff; --text: #2a2238; --muted: #756c85; --accent: #d9622b; --on: #fff; --danger: #c92f45; --ok: #168a5b; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Cairo, Tajawal, system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; transition: background-color 1.2s, color 1.2s; line-height: 1.6; }
+main { max-width: 460px; margin: auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+main.enter > * { animation: rise .45s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+h1 { font-size: 2.2rem; font-weight: 800; text-align: center; }
+h2 { font-size: 1.35rem; font-weight: 800; text-align: center; }
+h3 { font-size: 1rem; font-weight: 800; }
+.muted { color: var(--muted); text-align: center; font-size: .92rem; }
+.hero { font-size: 4rem; text-align: center; line-height: 1.3; }
+.card { background: var(--card); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px #0002; transition: background-color 1.2s; }
+
+input, select, button { font: inherit; color: inherit; border-radius: 12px; border: 2px solid transparent; min-height: 48px; }
+input, select { background: var(--bg); padding: 6px 12px; width: 100%; }
+select { width: auto; min-width: 96px; }
+button { cursor: pointer; background: var(--accent); color: var(--on); font-weight: 800; padding: 8px 16px; }
+button.ghost { background: transparent; color: var(--text); border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.code { font-size: 3rem; font-weight: 800; letter-spacing: .35em; text-align: center; direction: ltr; color: var(--accent); }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > button, .row > input { flex: 1; }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; }
+.setting input[type=checkbox] { width: 26px; min-height: 26px; accent-color: var(--accent); }
+
+.players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.player { background: var(--card); color: var(--text); border: 2px solid transparent; border-radius: 14px; padding: 8px 10px; display: flex; flex-direction: column; align-items: flex-start; min-height: 64px; text-align: start; overflow-wrap: anywhere; font-weight: 600; }
+button.player { border-color: #8885; }
+.player.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.player.dead { opacity: .45; text-decoration: line-through; }
+.player small { color: var(--muted); font-weight: 400; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); margin-inline-end: 6px; }
+.dot.off { background: var(--danger); }
+
+.top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+.timer { font-size: 1.5rem; font-variant-numeric: tabular-nums; direction: ltr; color: var(--accent); }
+
+.role { min-height: 290px; align-items: center; justify-content: center; text-align: center; border: 3px solid var(--accent); animation: flip .5s ease; }
+.role.mafia { border-color: var(--danger); }
+@keyframes flip { from { transform: rotateY(90deg); } }
+
+.announce { text-align: center; font-weight: 800; font-size: 1.15rem; border: 2px solid var(--accent); }
+.announce.death { border-color: var(--danger); }
+.announce.saved { border-color: var(--ok); }
+
+.log { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.log b { color: var(--accent); }
+
+#net { position: sticky; top: 0; z-index: 2; background: #c92f45; color: #fff; text-align: center; padding: 6px; }
+#toast { position: fixed; inset-inline: 16px; bottom: 20px; margin: auto; max-width: 420px; background: #111; color: #fff; padding: 10px 14px; border-radius: 12px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
+#toast.show { opacity: 1; }
+
+
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;--bg:#231a3f;--card:#342759;background-image:radial-gradient(circle at 50% -10%,#ffb54733,transparent 55%);background-attachment:fixed}
+body.night{--bg:#080a1f;--card:#171a3d}body.day{--bg:#dfeaf6;--card:#fff;--text:#1d2544;--muted:#586284}
+h1,h2,.code,.logo{font-family:'Reem Kufi',sans-serif}
+main{padding-top:calc(56px + env(safe-area-inset-top))}
+#menu{position:fixed;top:calc(8px + env(safe-area-inset-top));inset-inline-end:10px;z-index:3;width:48px;padding:0}
+.card{border:1px solid #8884}button:active:not(:disabled){transform:scale(.94)}
+.logo{font-size:4.5rem;line-height:1.2;color:var(--accent);}main.enter>.logo{animation:flicker 5s infinite}
+@keyframes flicker{0%,93%,97%,100%{opacity:1;text-shadow:0 0 24px #ffb54788}95%{opacity:.5;text-shadow:none}}
+@keyframes float{50%{translate:0 10px}}
+@keyframes window{40%,75%{opacity:.1}}
+.big{min-height:60px;font-size:1.15rem}#code{text-align:center;letter-spacing:.3em}
+.shake{animation:shake .4s}@keyframes shake{25%,75%{translate:-8px}50%{translate:8px}}
+.busy button{pointer-events:none;opacity:.5}.busy main::after{content:'جارٍ الاتصال…';text-align:center;animation:float 1s infinite}html[lang=en] .busy main::after{content:'Connecting…'}
+.table{position:relative;width:100%;aspect-ratio:4/4.8;--s:52px}.table.crowd{--s:36px}
+.felt{position:absolute;inset:20% 22%;border-radius:50%;background:radial-gradient(#41306b,#1a1236);color:#fff;border:8px solid #7a4a32;box-shadow:0 0 50px #ffb54744,inset 0 0 30px #000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.felt button{min-height:40px;font-size:.85rem}.felt .code{font-size:2.1rem;letter-spacing:0;display:flex;direction:ltr;gap:3px;color:#ffc15e}
+.code span{animation:deal .5s calc(var(--i)*.12s) both}@keyframes deal{from{opacity:0;transform:rotateX(90deg)}}
+.seat{position:absolute;translate:-50% -50%;width:calc(var(--s) + 14px);background:none;border:0;padding:0;min-height:0;color:var(--text);display:flex;flex-direction:column;align-items:center;font-size:.75rem;line-height:1.3}
+.seat:disabled{opacity:1}.seat i{width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:calc(var(--s)*.45);background:var(--card);border:3px solid var(--ok)}
+.seat span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.seat em{position:absolute;top:-8px;font-style:normal;background:var(--danger);color:#fff;border-radius:9px;padding:0 5px}
+.seat.me i{border-style:double;border-width:6px}.seat.off i{border-color:var(--danger);opacity:.5}.seat.empty i{border:2px dashed var(--muted);background:none;animation:blink 2s calc(var(--i)*.2s) infinite}
+@keyframes blink{50%{opacity:.3}}.seat.fresh{animation:drop .6s cubic-bezier(.3,1.6,.5,1) both}@keyframes drop{from{opacity:0;scale:2.2}}
+.seat.can i{border-color:var(--accent);animation:ring 1.6s infinite}@keyframes ring{from{box-shadow:0 0 0 0 var(--accent)}to{box-shadow:0 0 0 10px #0000}}
+.seat.selected i{background:var(--accent);color:var(--on);scale:1.2;animation:none}.seat.dead{opacity:.55}.seat.dead i{border-color:var(--muted)}.seat.dies{animation:die 1.2s 1.5s both}
+@keyframes die{0%{opacity:1;scale:1}30%{scale:1.5;rotate:-15deg;filter:drop-shadow(0 0 14px red)}}
+.curtain{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#100a28;color:#ffc15e;animation:curtain 1.8s both}
+.curtain.day{background:#ffd38a;color:#3a1d3f}.curtain b{font-size:6rem;animation:drop .7s both}
+@keyframes curtain{0%{clip-path:circle(0)}25%,75%{clip-path:circle(150%)}100%{clip-path:circle(150%);opacity:0}}
+main.enter>.announce{animation:stamp .5s 1.6s both}@keyframes stamp{from{opacity:0;scale:1.8;rotate:-8deg}}
+.jester-win{position:relative;overflow:hidden;text-align:center;border:3px solid #c05cff;background:linear-gradient(160deg,#3b1466,#7a1f6e);color:#fff}
+.jester-win .hero{animation:jig 1.2s ease-in-out infinite}@keyframes jig{25%{rotate:-18deg;scale:1.25}75%{rotate:18deg}}
+.jester-win s{position:absolute;top:-14px;width:8px;height:13px;text-decoration:none;animation:fall 2.6s linear infinite}@keyframes fall{from{translate:0 0;rotate:0deg}to{translate:0 420px;rotate:540deg}}
+#net button{min-height:32px;padding:0 12px;border-color:#fff;color:#fff}
+.shield{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);color:var(--text);border:3px dashed var(--accent);border-radius:18px}
+.shield small{color:var(--muted);font-weight:400}
+.setting.wrap{flex-wrap:wrap}.chips{display:flex;gap:4px;flex-wrap:wrap}.chips button{min-width:44px;min-height:44px;padding:4px 8px}
+.sheet{position:fixed;inset:0;z-index:4;background:#000a;display:flex;align-items:flex-end;justify-content:center}.sheet>.card{width:100%;max-width:460px;max-height:85dvh;overflow:auto;animation:up .35s}@keyframes up{from{translate:0 100%}}
+#toast{z-index:6}.calm *{animation:none!important}
+
+@media (prefers-reduced-motion: reduce) { *, body { animation: none !important; transition: none !important; } }
+
+/* ---------- المشهد الخلفي: بلدة قديمة تتغير سماؤها مع مراحل اللعبة ---------- */
+body{background-image:none;--far:#4a2a6b;--mid:#2f1a50;--near:#180d30;--win:#ffc66b;--orb:#ffd9a0;--halo:#ff9a5a88;--cloud:#ff9ec455;--spark:#ffb347;--card:#2a1a4cc2}
+body.night{--far:#18245a;--mid:#0f1740;--near:#070b22;--win:#ffcf73;--orb:#eef2ff;--halo:#8fa8ff66;--cloud:#6c7fd02e;--spark:#d8ff8a;--card:#111840c4}
+body.day{--far:#d8b79a;--mid:#c08a62;--near:#8d5a3c;--win:#5b3a2e;--orb:#fff6c9;--halo:#ffd66b99;--cloud:#ffffffd9;--card:#ffffffd6;--text:#1d2544;--muted:#3f4a6e}
+body.trial{--bg:#2a0d1f;--card:#3a1028c7;--text:#fff1e8;--muted:#f0c3b8;--accent:#ffb547;--on:#2a0d1f;--danger:#ff6473;--ok:#5ee0a4;--far:#7c2238;--mid:#4d1029;--near:#220718;--win:#ffb13d;--orb:#ffb05c;--halo:#ff4d2e99;--cloud:#ff7a4a55;--spark:#ff6a2b}
+
+#scene{position:fixed;top:0;left:0;right:0;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;direction:ltr}
+#scene>*,#scene i{position:absolute}
+.sky{inset:0;opacity:0;transition:opacity 1.6s}
+.sky.dusk{background:linear-gradient(#120b2e 0%,#2e1a57 34%,#73306f 60%,#d8576b 78%,#ffa45c 90%,#ffd08a)}
+.sky.night{background:radial-gradient(ellipse 120% 45% at 30% 0,#2a2f7a88,transparent),linear-gradient(#02040f,#081036 45%,#17235c 72%,#2d3f86)}
+.sky.day{background:linear-gradient(#4f9be0,#8cc5f2 38%,#cfe6f7 62%,#ffe6bd 80%,#ffd39a)}
+.sky.trial{background:linear-gradient(#14061a,#3d0c2e 32%,#8c1c35 58%,#d94a2b 76%,#ff9a3d 89%,#ffc766)}
+body.dusk .sky.dusk,body.night .sky.night,body.day .sky.day,body.trial .sky.trial{opacity:1}
+
+.stars{inset:0;width:100%;height:70%;opacity:0;transition:opacity 1.6s}
+body.night .stars{opacity:1}body.dusk .stars{opacity:.55}body.trial .stars{opacity:.2}
+.stars circle{fill:#fff}.stars .tw{animation:twinkle 3s ease-in-out infinite}@keyframes twinkle{50%{opacity:.15}}
+.orb::after{content:'';position:absolute;inset:-170%;border-radius:50%;background:radial-gradient(closest-side,var(--halo) 20%,transparent)}
+.shoot{top:14%;left:105%;width:90px;height:2px;background:linear-gradient(90deg,#fff,transparent);opacity:0;rotate:-24deg}
+body.night .shoot{animation:shoot 11s 3s ease-in infinite}@keyframes shoot{0%{translate:0 0;opacity:0}2%{opacity:1}9%,100%{translate:-130vw 58vw;opacity:0}}
+
+.orb{width:76px;height:76px;border-radius:50%;left:calc(14% - 20px);top:12%;background:var(--orb);box-shadow:0 0 24px 6px var(--halo);transition:top 1.6s,left 1.6s,width 1.6s,height 1.6s,background-color 1.6s,box-shadow 1.6s}
+body.night .orb{background:radial-gradient(circle at 34% 36%,#c9d2f0 0 8%,transparent 9%),radial-gradient(circle at 66% 62%,#cdd6f2 0 12%,transparent 13%),radial-gradient(circle at 62% 26%,#d5ddf6 0 6%,transparent 7%),var(--orb)}
+body.day .orb{top:7%;left:calc(78% - 20px)}
+body.dusk .orb{top:52%;left:calc(70% - 20px)}
+body.trial .orb{width:190px;height:190px;left:calc(50% - 95px);top:58%}
+
+.cloud{width:340px;height:56px;border-radius:50%;background:radial-gradient(closest-side,var(--cloud),transparent);transition:opacity 1.6s;animation:drift 70s linear infinite}
+@keyframes drift{from{translate:-360px 0}to{translate:calc(100vw + 360px) 0}}
+body.day .cloud{height:80px}
+
+.birds{top:19%;left:0;width:90px;opacity:0;fill:none;stroke:#2c3a5e;stroke-width:2;stroke-linecap:round}
+body.day .birds{opacity:.7;animation:fly 26s linear infinite}@keyframes fly{from{translate:-100px 30px}to{translate:calc(100vw + 100px) -50px}}
+
+.town{left:0;bottom:0;width:100%;height:min(36lvh,330px)}
+.town path,.town rect{transition:fill 1.6s}
+.town .l0{fill:var(--far)}.town .l1{fill:var(--mid)}.town .l2{fill:var(--near)}
+.town .w{fill:var(--win)}body.day .town .w{opacity:.75}
+.town .blink{animation:window 13s steps(1) infinite}
+.mist{left:-20%;width:140%;bottom:8%;height:90px;background:radial-gradient(closest-side,var(--cloud),transparent);animation:sway 14s ease-in-out infinite alternate}
+@keyframes sway{to{translate:12% 0}}
+
+/* فوانيس طائرة وقت الغروب، يراعات في الليل، وشرر وقت المحاكمة */
+.spark{bottom:-20px;width:10px;height:14px;border-radius:45% 45% 35% 35%;background:var(--spark);box-shadow:0 0 12px 4px var(--spark);opacity:0;animation:rise-up linear infinite}
+body.dusk .spark{animation-name:rise-up}
+body.night .spark{width:4px;height:4px;border-radius:50%;box-shadow:0 0 8px 3px var(--spark);animation-name:firefly}
+body.trial .spark{width:3px;height:7px;box-shadow:0 0 6px 2px var(--spark)}
+body.day .spark{display:none}
+@keyframes rise-up{0%{translate:0 0;opacity:0}12%,70%{opacity:.9}100%{translate:40px -105lvh;opacity:0}}
+@keyframes firefly{0%,100%{translate:0 -6lvh;opacity:0}25%{translate:30px -16lvh;opacity:1}50%{translate:-14px -10lvh;opacity:.2}75%{translate:18px -24lvh;opacity:.9}}
+
+/* بطاقات زجاجية ونصوص واضحة فوق المشهد */
+.card,.player{-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+.card{border:1px solid #ffffff26;box-shadow:0 10px 30px #0004,inset 0 1px 0 #ffffff1f}
+.sheet>.card{background:var(--bg)}
+button.ghost{background:var(--card)}
+body:not(.day) main>.muted,body:not(.day) main>h1,body:not(.day) main>h2,body:not(.day) .top,body:not(.day) .seat{text-shadow:0 1px 8px #000c,0 0 2px #000a}
+body.day main>.muted,body.day main>h2,body.day .seat{text-shadow:0 0 6px #fff,0 0 3px #fff}
+.felt{background:radial-gradient(circle at 50% 38%,#5b4391,#2a1b50 55%,#150e2e);border:9px solid #8a5a38;box-shadow:0 0 0 2px #d9a86c88,0 0 60px var(--halo),0 18px 30px #0007,inset 0 0 34px #000b}
+.table::before{content:'';position:absolute;inset:6% 4%;border-radius:50%;background:radial-gradient(closest-side,#0006,transparent)}
+body.day .table::before{background:radial-gradient(closest-side,#fff9,transparent)}
+.logo{margin-top:7vh;text-shadow:0 4px 24px #000a}
+body.day .felt{background:radial-gradient(circle at 50% 38%,#2f9a8f,#176a68 55%,#0d4548)}
+body.trial .felt{background:radial-gradient(circle at 50% 38%,#8e2340,#561128 55%,#2a0716)}
+main>.muted{background:#120a2ab3;border-radius:14px;padding:6px 12px}
+body.day main>.muted{background:#ffffffd1;text-shadow:none}
+body.trial main>.muted{background:#2a0816b8}
+.logo{color:#ffc968}
+.calm .spark,.calm .shoot{display:none}
+@media (prefers-reduced-motion: reduce){.spark,.shoot{display:none}}
+</style>
+</head>
+<body class="dusk">
+<div id="scene" aria-hidden="true"></div>
+<div id="net" hidden>انقطع الاتصال… نعيد المحاولة</div>
+<button id="menu" aria-label="القائمة" onclick="openMenu()">☰</button>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script>window.mqtt || document.write('<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"><\/script>')</script>
+<script>
+
+/* ---------- الشبكة: جوال المضيف هو السيرفر، والبقية يتصلون به مباشرة ---------- */
+const PREFIX = 'mafia-ar-v3-';
+// الغرف العامة لها رموز ثابتة P001..P020 (الأرقام 0 و1 لا تظهر أبداً في الرموز العشوائية فلا تعارض)
+// خوادم STUN/TURN: الـ TURN يمرّر الاتصال عندما تمنع الشبكة (شبكات الجوال غالباً) الاتصال المباشر
+const PEER_CONFIG = window.PEER_OPTS || { config: { iceServers: [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: 'stun:global.stun.twilio.com:3478' },
+  { urls: 'turn:eu-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' },
+  { urls: 'turn:us-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' },
+  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' },
+] } };
+const PUBLIC_SLOTS = 20;
+const TEAM = ['mafia', 'spy', 'framer'];
+const isTeam = (role) => TEAM.includes(role);
+const publicCode = (i) => 'P0' + String(i).padStart(2, '0');
+const uuid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+
+function createHost(fixedCode, onEmpty) {
+  const links = new Map();
+  let onConnection;
+  const io = { on: (_, fn) => { onConnection = fn; }, to: (id) => ({ emit: (e, d) => links.get(id)?.(e, d) }) };
+const MIN_PLAYERS = 3;
+const MAX_PLAYERS = 10;
+const rooms = new Map();
+const SPEED = 1;
+
+const rnd = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const pick = (a) => a[rnd(a.length)];
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e]/g, '').trim().slice(0, n);
+
+const newCode = () => fixedCode;
+
+const defaultSettings = () => ({
+  mafia: 1, doctor: true, detective: true, spy: false, jester: false, vigilante: false, mayor: false, framer: false,
+  nightTime: 45, dayTime: 120, voteTime: 45, chat: true, secretVote: true,
+});
+
+const BOT_NAMES = ['سالم', 'نورة', 'فهد', 'ريم', 'خالد', 'ليلى', 'ماجد', 'هند', 'تركي', 'سارة'];
+const newPlayer = (name) => ({
+  id: uuid(), token: uuid(), name,
+  socket: null, role: null, alive: true,
+});
+
+const alive = (r) => r.players.filter((p) => p.alive);
+const byId = (r, id) => r.players.find((p) => p.id === id);
+
+/* ---------- إرسال الحالة: كل لاعب يستلم ما يحق له فقط ---------- */
+function view(r, me) {
+  const ended = r.phase === 'ended';
+  const isMafia = me.role === 'mafia';
+  const isSpy = me.role === 'spy';
+  const team = isTeam(me.role);
+  const v = {
+    code: r.code, public: !!r.public, phase: r.phase, round: r.round, settings: r.settings,
+    min: MIN_PLAYERS, hostId: r.hostId,
+    remaining: r.endsAt ? Math.max(0, r.endsAt - Date.now()) : null,
+    me: { id: me.id, name: me.name, role: me.role, alive: me.alive, ready: r.ready.has(me.id) },
+    players: r.players.map((p) => ({
+      id: p.id, name: p.name, alive: p.alive, online: !!p.socket || !!p.bot, bot: !!p.bot,
+      role: ended || p.id === me.id || (team && isTeam(p.role)) || (isSpy && r.spyKnown.has(p.id)) || r.revealed.has(p.id) ? p.role : null,
+    })),
+    announcement: r.announcement,
+    chat: r.chat,
+    readyCount: r.ready.size,
+    mayorId: r.mayorId,
+  };
+  if (r.phase === 'night' && me.alive) {
+    if (isMafia) { v.mafiaVotes = r.night.mafia; v.mafiaChat = r.mafiaChat; v.myPick = r.night.mafia[me.id] || null; }
+    if (me.role === 'doctor') { v.myPick = r.night.save; v.selfSaveUsed = r.selfSaveUsed; }
+    if (me.role === 'detective') v.myPick = r.night.check;
+    if (isSpy) { v.myPick = r.night.spy; v.mafiaChat = r.mafiaChat; }
+    if (me.role === 'framer') { v.myPick = r.night.frame; v.mafiaChat = r.mafiaChat; }
+    if (me.role === 'vigilante') { v.myPick = r.night.shot; v.shotUsed = r.shotUsed; }
+  }
+  if (me.role === 'detective') v.findings = r.findings;
+  if (isSpy) v.spyFindings = r.spyFindings;
+  if (r.phase === 'vote') {
+    v.myPick = r.votes[me.id] || null;
+    v.votedCount = Object.keys(r.votes).length;
+    if (!r.settings.secretVote) v.votes = r.votes;
+  }
+  if (r.phase === 'result' || ended) v.result = r.result;
+  if (ended) v.winner = r.winner;
+  return v;
+}
+
+// أول مرة تُرسل الحالة كاملة، وبعدها فقط ما تغيّر (والرسائل الجديدة وحدها)
+const CHATS = ['chat', 'mafiaChat'];
+let msgSeq = 0;
+function send(r, p) {
+  const v = view(r, p);
+  const old = p.sent?.socket === p.socket ? p.sent : null;
+  const next = { socket: p.socket, seq: old ? old.seq : 0, endsAt: r.endsAt, json: {}, last: {} };
+  const patch = { set: {}, add: {}, del: [] };
+  let changed = false;
+  for (const [k, value] of Object.entries(v)) {
+    if (value === undefined) continue;
+    if (k === 'remaining') { // يتغير مع الوقت، فنرسله فقط إذا تغيّر موعد النهاية
+      next.json[k] = '';
+      if (old && old.endsAt !== r.endsAt) { patch.set[k] = value; changed = true; }
+    } else if (CHATS.includes(k)) {
+      const last = value.length ? value[value.length - 1].id : 0;
+      next.last[k] = last; next.json[k] = '';
+      if (!old || (k in old.json && old.last[k] === last)) continue;
+      const i = value.findIndex((m) => m.id === old.last[k]);
+      if (k in old.json && i >= 0) patch.add[k] = value.slice(i + 1); else patch.set[k] = value;
+      changed = true;
+    } else {
+      next.json[k] = JSON.stringify(value);
+      if (old && old.json[k] !== next.json[k]) { patch.set[k] = value; changed = true; }
+    }
+  }
+  if (old) for (const k of Object.keys(old.json)) if (!(k in next.json)) { patch.del.push(k); changed = true; }
+  p.sent = next;
+  if (!old) io.to(p.socket).emit('state', { ...v, seq: ++next.seq });
+  else if (changed) io.to(p.socket).emit('patch', { ...patch, seq: ++next.seq });
+}
+function sync(r) {
+  for (const p of r.players) if (p.socket) send(r, p);
+}
+
+/* ---------- المراحل ---------- */
+function setPhase(r, phase, seconds, onTimeout) {
+  clearTimeout(r.timer);
+  r.phase = phase;
+  r.endsAt = seconds ? Date.now() + (seconds * 1000) / SPEED : null;
+  r.timer = seconds ? setTimeout(onTimeout, (seconds * 1000) / SPEED) : null;
+  r.phaseStart = Date.now();
+  scheduleBots(r);
+}
+
+/* ---------- اللاعبون الآليون: يلعبون بنفس أفعال وقيود البشر ---------- */
+function scheduleBots(r) {
+  (r.botTimers || []).forEach(clearTimeout);
+  r.botTimers = [];
+  const { phase, round } = r;
+  if (!['reveal', 'night', 'vote'].includes(phase)) return;
+  for (const b of r.players.filter((p) => p.bot && (phase === 'reveal' || p.alive))) {
+    const delay = phase === 'reveal' ? 800 + rnd(1500) : phase === 'night' ? (b.role === 'mafia' ? 7000 : 3000) + rnd(4000) : 4000 + rnd(9000);
+    r.botTimers.push(setTimeout(() => {
+      if (rooms.get(r.code) !== r || r.phase !== phase || r.round !== round || (phase !== 'reveal' && !b.alive)) return;
+      botMove(r, b);
+      sync(r);
+    }, delay / SPEED));
+  }
+}
+function botMove(r, b) {
+  if (r.phase === 'reveal') return actions.ready(r, b);
+  const others = alive(r).filter((p) => p !== b);
+  const outsiders = others.filter((p) => !isTeam(p.role));
+  const night = (t) => t && actions.night(r, b, { target: t.id || t });
+  if (r.phase === 'night') {
+    const humanPick = Object.entries(r.night.mafia).find(([id]) => !byId(r, id).bot)?.[1];
+    if (b.role === 'mafia') night(humanPick || Object.values(r.night.mafia)[0] || pick(outsiders));
+    else if (b.role === 'doctor') night(pick(alive(r).filter((p) => p !== b || !r.selfSaveUsed)));
+    else if (b.role === 'detective') night(pick(others.filter((p) => !r.findings.some((f) => f.id === p.id))) || pick(others));
+    else if (b.role === 'spy') night(pick(outsiders.filter((p) => !r.spyKnown.has(p.id))) || pick(others));
+    else if (b.role === 'framer') night(pick(outsiders));
+    else if (b.role === 'vigilante' && !r.shotUsed) night(r.round > 1 && rnd(100) < 40 ? pick(others) : 'hold');
+    return;
+  }
+  if (b.role === 'mayor' && !r.mayorId && r.round > 1 && rnd(100) < 40) actions.reveal(r, b);
+  const options = isTeam(b.role) ? outsiders : others;
+  const known = b.role === 'detective' && options.find((p) => r.findings.some((f) => f.mafia && f.id === p.id));
+  const leader = options.find((p) => Object.values(r.votes).includes(p.id));
+  const target = known || (leader && rnd(100) < 55 ? leader : rnd(100) < 15 ? null : pick(options));
+  actions.vote(r, b, { target: target ? target.id : 'skip' });
+}
+
+function resetGame(r) {
+  Object.assign(r, {
+    round: 0, ready: new Set(), revealed: new Set(), announcement: null, chat: [], mafiaChat: [],
+    night: null, votes: {}, result: null, winner: null, findings: [], spyKnown: new Set(), spyFindings: [], selfSaveUsed: false, shotUsed: false, mayorId: null,
+  });
+  r.players.forEach((p) => { p.role = null; p.alive = true; });
+}
+
+function maxMafia(n) { return Math.max(1, Math.floor((n - 1) / 3)); }
+
+function startGame(r) {
+  resetGame(r);
+  const n = r.players.length;
+  const s = r.settings;
+  const roles = Array(Math.min(s.mafia, maxMafia(n))).fill('mafia');
+  if (s.doctor && roles.length < n) roles.push('doctor');
+  if (s.detective && roles.length < n) roles.push('detective');
+  if (s.spy && roles.length < n) roles.push('spy');
+  for (const extra of ['jester', 'framer', 'vigilante', 'mayor']) if (s[extra] && roles.length < n) roles.push(extra);
+  while (roles.length < n) roles.push('citizen');
+  shuffle(roles);
+  r.players.forEach((p, i) => { p.role = roles[i]; });
+  setPhase(r, 'reveal', 30, () => startNight(r));
+  sync(r);
+}
+
+function startNight(r) {
+  r.round++;
+  r.night = { mafia: {}, save: null, check: null, spy: null, frame: null, shot: null };
+  r.mafiaChat = [];
+  r.result = null;
+  setPhase(r, 'night', r.settings.nightTime, () => endNight(r));
+  r.nightEnd = r.endsAt;
+  sync(r);
+}
+
+// ينتهي الليل مبكراً إذا اختار الجميع، مع حد أدنى حتى لا ينكشف شيء من سرعة الانتهاء
+// ومهلة قصيرة لتصحيح لمسة خاطئة، ولا يتجاوز أبداً وقت الليل الأصلي
+function maybeEndNight(r) {
+  const done = alive(r).every((p) => {
+    if (p.role === 'mafia') return r.night.mafia[p.id];
+    if (p.role === 'doctor') return r.night.save;
+    if (p.role === 'detective') return r.night.check;
+    if (p.role === 'spy') return r.night.spy;
+    if (p.role === 'framer') return r.night.frame;
+    if (p.role === 'vigilante') return r.shotUsed || r.night.shot;
+    return true;
+  });
+  if (!done) return;
+  const now = Date.now();
+  const wait = Math.max(0, Math.min(r.nightEnd - now, Math.max(4000 / SPEED, 10000 / SPEED - (now - r.phaseStart))));
+  clearTimeout(r.timer);
+  r.endsAt = now + wait;
+  r.timer = setTimeout(() => endNight(r), wait);
+}
+
+// كل نتائج الليل تُحسب هنا مرة واحدة، لذلك يقدر أي دور يغيّر اختياره قبل الفجر
+function endNight(r) {
+  const n = r.night;
+  const tally = {};
+  for (const [voter, target] of Object.entries(n.mafia)) {
+    if (byId(r, voter)?.alive) tally[target] = (tally[target] || 0) + 1;
+  }
+  const top = Math.max(0, ...Object.values(tally));
+  const victimId = top ? pick(Object.keys(tally).filter((id) => tally[id] === top)) : null;
+
+  if (n.check) {
+    const t = byId(r, n.check);
+    r.findings.push({ round: r.round, id: t.id, name: t.name, mafia: t.role === 'mafia' || n.frame === t.id });
+  }
+  if (n.spy) {
+    const t = byId(r, n.spy);
+    r.spyKnown.add(t.id);
+    r.spyFindings.push({ round: r.round, id: t.id, name: t.name, role: t.role });
+  }
+  if (n.save && byId(r, n.save).role === 'doctor') r.selfSaveUsed = true;
+  const attacks = new Set(victimId ? [victimId] : []);
+  if (n.shot && n.shot !== 'hold') { r.shotUsed = true; attacks.add(n.shot); }
+
+  const dead = [];
+  let saved = false;
+  for (const id of attacks) {
+    if (id === n.save) { saved = true; continue; }
+    const t = byId(r, id);
+    t.alive = false;
+    dead.push(t.name);
+  }
+  // الإعلان لا يكشف من القاتل
+  r.announcement = { type: dead.length ? 'death' : saved ? 'saved' : 'quiet', names: shuffle(dead), saved };
+  if (checkWin(r)) return;
+  setPhase(r, 'day', r.settings.dayTime, () => startVote(r));
+  sync(r);
+}
+
+function startVote(r) {
+  r.votes = {};
+  setPhase(r, 'vote', r.settings.voteTime, () => endVote(r));
+  sync(r);
+}
+
+const weight = (r, id) => (id === r.mayorId ? 2 : 1);
+
+function endVote(r) {
+  const tally = {};
+  for (const [v, t] of Object.entries(r.votes)) tally[t] = (tally[t] || 0) + weight(r, v);
+  const top = Math.max(0, ...Object.values(tally));
+  const leaders = Object.keys(tally).filter((id) => tally[id] === top);
+  const reason = !leaders.length ? 'none' : leaders.length > 1 ? 'tie' : leaders[0] === 'skip' ? 'skip' : 'out';
+  const out = reason === 'out' ? byId(r, leaders[0]) : null;
+  if (out) { out.alive = false; r.revealed.add(out.id); }
+  const label = (id) => ({ name: id === 'skip' ? 'تخطي' : byId(r, id).name, skip: id === 'skip' });
+  r.result = {
+    reason, tied: reason === 'tie' ? leaders.map(label) : [],
+    outId: out?.id || null, outName: out?.name || null, outRole: out?.role || null,
+    tally: Object.entries(tally).map(([id, count]) => ({ ...label(id), count })).sort((a, b) => b.count - a.count),
+    // في التصويت العلني فقط نعرض من صوّت لمن
+    ballots: r.settings.secretVote ? null : Object.entries(r.votes).map(([v, t]) => ({ voter: byId(r, v).name, double: weight(r, v) > 1, target: label(t).name, skip: t === 'skip' })),
+  };
+  r.announcement = null;
+  if (out?.role === 'jester') return finish(r, 'jester');
+  setPhase(r, 'result', 9, () => {
+    if (!checkWin(r)) startNight(r);
+  });
+  sync(r);
+}
+
+function checkWin(r) {
+  const mafia = alive(r).filter((p) => p.role === 'mafia').length;
+  const team = alive(r).filter((p) => isTeam(p.role)).length;
+  if (mafia === 0) { finish(r, 'citizens'); return true; }
+  if (team >= alive(r).length - team) { finish(r, 'mafia'); return true; }
+  return false;
+}
+
+function finish(r, winner) {
+  r.winner = winner;
+  setPhase(r, 'ended');
+  sync(r);
+}
+
+/* ---------- أفعال اللاعبين ---------- */
+const actions = {
+  settings(r, p, d) {
+    if (p.id !== r.hostId || r.phase !== 'lobby') return;
+    const s = r.settings;
+    const num = (v, min, max, cur) => (Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : cur);
+    s.mafia = num(d.mafia, 1, 3, s.mafia);
+    s.nightTime = num(d.nightTime, 20, 120, s.nightTime);
+    s.dayTime = num(d.dayTime, 30, 600, s.dayTime);
+    s.voteTime = num(d.voteTime, 20, 180, s.voteTime);
+    for (const k of ['doctor', 'detective', 'spy', 'jester', 'vigilante', 'mayor', 'framer', 'chat', 'secretVote']) if (typeof d[k] === 'boolean') s[k] = d[k];
+  },
+  start(r, p) {
+    if (p.id !== r.hostId || r.phase !== 'lobby') return;
+    if (r.players.length < MIN_PLAYERS) return `تحتاج ${MIN_PLAYERS} لاعبين على الأقل`;
+    if (r.players.some((x) => !x.socket && !x.bot)) return 'يوجد لاعب غير متصل، انتظره أو أزله';
+    if (r.settings.mafia > maxMafia(r.players.length)) return `أقصى عدد للمافيا مع هذا العدد: ${maxMafia(r.players.length)}`;
+    const teamSize = r.settings.mafia + (r.settings.spy ? 1 : 0) + (r.settings.framer ? 1 : 0);
+    if (teamSize * 2 >= r.players.length) return 'فريق المافيا كبير جداً لهذا العدد، أوقف الجاسوس أو المزوّر';
+    startGame(r);
+  },
+  addBot(r, p) {
+    if (p.id !== r.hostId || r.phase !== 'lobby') return;
+    if (r.players.length >= MAX_PLAYERS) return 'الغرفة ممتلئة';
+    const name = BOT_NAMES.map((n) => `🤖 ${n}`).find((n) => !r.players.some((x) => x.name === n));
+    r.players.push({ ...newPlayer(name), bot: true });
+  },
+  kick(r, p, d) {
+    if (p.id !== r.hostId || r.phase !== 'lobby' || d.id === p.id) return;
+    const t = byId(r, d.id);
+    if (!t) return;
+    if (t.socket) io.to(t.socket).emit('kicked');
+    r.players = r.players.filter((x) => x !== t);
+  },
+  ready(r, p) {
+    if (r.phase !== 'reveal') return;
+    r.ready.add(p.id);
+    if (r.ready.size === r.players.length) startNight(r);
+  },
+  night(r, p, d) {
+    if (r.phase !== 'night' || !p.alive) return;
+    const n = r.night;
+    if (p.role === 'vigilante') {
+      if (r.shotUsed) return 'استخدمت رصاصتك سابقاً';
+      if (d.target === 'hold') { n.shot = 'hold'; return maybeEndNight(r); }
+    }
+    const t = byId(r, d.target);
+    if (!t || !t.alive) return;
+    if (p.role === 'mafia') {
+      if (isTeam(t.role)) return 'لا يمكن اغتيال زميلك';
+      n.mafia[p.id] = t.id;
+      if (!p.bot) for (const b of alive(r)) if (b.bot && b.role === 'mafia') n.mafia[b.id] = t.id;
+    } else if (p.role === 'doctor') {
+      if (t === p && r.selfSaveUsed) return 'حميت نفسك سابقاً';
+      n.save = t.id;
+    } else if (p.role === 'detective') {
+      if (t === p) return 'اختر لاعباً آخر';
+      n.check = t.id;
+    } else if (p.role === 'spy') {
+      if (t === p) return 'اختر لاعباً آخر';
+      n.spy = t.id;
+    } else if (p.role === 'framer') {
+      if (isTeam(t.role)) return 'اختر لاعباً من خارج فريقك';
+      n.frame = t.id;
+    } else if (p.role === 'vigilante') {
+      if (t === p) return 'اختر لاعباً آخر';
+      n.shot = t.id;
+    } else return;
+    maybeEndNight(r);
+  },
+  reveal(r, p) {
+    if (!['day', 'vote'].includes(r.phase) || !p.alive || p.role !== 'mayor' || r.mayorId) return;
+    r.mayorId = p.id;
+    r.revealed.add(p.id);
+  },
+  skipDay(r, p) {
+    if (r.phase === 'day' && p.id === r.hostId) startVote(r);
+  },
+  vote(r, p, d) {
+    if (r.phase !== 'vote' || !p.alive) return;
+    if (d.target !== 'skip') {
+      const t = byId(r, d.target);
+      if (!t || !t.alive || t === p) return;
+    }
+    r.votes[p.id] = d.target;
+    if (alive(r).every((x) => r.votes[x.id])) endVote(r);
+  },
+  chat(r, p, d) {
+    const text = clean(d.text, 200);
+    if (!text) return;
+    if (Date.now() - (p.lastChat || 0) < 700) return 'رسائل كثيرة بسرعة، انتظر لحظة';
+    const msg = { id: ++msgSeq, name: p.name, text };
+    if (r.phase === 'night') {
+      if (!p.alive || !isTeam(p.role)) return;
+      r.mafiaChat = [...r.mafiaChat, msg].slice(-40);
+    } else {
+      if (!r.settings.chat) return;
+      const inGame = ['day', 'vote', 'result'].includes(r.phase);
+      if (inGame && !p.alive) return 'الأموات لا يتكلمون 🤫';
+      r.chat = [...r.chat, msg].slice(-60);
+    }
+    p.lastChat = Date.now();
+  },
+  again(r, p) {
+    if (p.id !== r.hostId || r.phase !== 'ended') return;
+    resetGame(r);
+    setPhase(r, 'lobby');
+  },
+  leave(r, p) {
+    // الغرفة تعيش على جهاز المضيف: خروجه ينهيها للجميع
+    if (p.id === r.hostId) {
+      for (const x of r.players) if (x.socket) io.to(x.socket).emit(x === p ? 'kicked' : 'hostleft');
+      clearTimeout(r.timer); r.players = []; rooms.delete(r.code); onEmpty?.();
+      return;
+    }
+    if (r.phase !== 'lobby' && r.phase !== 'ended') return 'لا يمكن الخروج أثناء المباراة';
+    if (p.socket) io.to(p.socket).emit('kicked');
+    r.players = r.players.filter((x) => x !== p);
+  },
+};
+
+/* ---------- الاتصال ---------- */
+io.on('connection', (socket) => {
+  let room = null;
+  let player = null;
+
+  const attach = (r, p, reply) => {
+    if (player && player !== p) detach();
+    if (p.socket && p.socket !== socket.id) io.to(p.socket).emit('replaced');
+    room = r; player = p; p.socket = socket.id;
+    p.sent = null;
+    reply({ ok: true, code: r.code, token: p.token });
+    sync(r);
+  };
+
+  const detach = () => {
+    if (!player || player.socket !== socket.id) return;
+    const r = room, p = player;
+    p.socket = null;
+    sync(r);
+  };
+
+  const on = (event, fn) => socket.on(event, (data, reply) => {
+    fn(data && typeof data === 'object' ? data : {}, typeof reply === 'function' ? reply : () => {});
+  });
+
+  on('create', (d, reply) => {
+    const name = clean(d.name, 16);
+    if (!name) return reply({ error: 'اكتب اسمك' });
+    if (rooms.size >= 500) return reply({ error: 'السيرفر ممتلئ' });
+    const p = newPlayer(name);
+    const r = { code: newCode(), public: !!d.public, players: [p], hostId: p.id, settings: defaultSettings(), phase: 'lobby', touched: Date.now() };
+    resetGame(r);
+    rooms.set(r.code, r);
+    attach(r, p, reply);
+  });
+
+  on('join', (d, reply) => {
+    const name = clean(d.name, 16);
+    const r = rooms.get(clean(d.code, 4).toUpperCase());
+    if (!name) return reply({ error: 'اكتب اسمك' });
+    if (!r) return reply({ error: 'رمز الغرفة غير صحيح' });
+    if (r.phase !== 'lobby') return reply({ error: 'اللعبة بدأت، انتظر الجولة القادمة' });
+    const spare = r.players.length >= MAX_PLAYERS && r.players.findLast((x) => x.bot);
+    if (r.players.length >= MAX_PLAYERS && !spare) return reply({ error: 'الغرفة ممتلئة' });
+    if (r.players.some((x) => x.name === name)) return reply({ error: 'الاسم مستخدم، اختر غيره' });
+    if (spare) r.players = r.players.filter((x) => x !== spare);
+    const p = newPlayer(name);
+    r.players.push(p);
+    attach(r, p, reply);
+  });
+
+  // يسأل اللاعب هل هذه غرفة عامة مفتوحة قبل الانضمام (بدون الدخول فعلياً)
+  on('peek', (d, reply) => {
+    const r = rooms.get(fixedCode);
+    if (!r || !r.public) return reply({ ok: false });
+    const humans = r.players.filter((x) => !x.bot).length;
+    reply({ ok: true, open: r.phase === 'lobby' && humans < MAX_PLAYERS, players: humans });
+  });
+
+  on('resume', (d, reply) => {
+    const r = rooms.get(String(d.code));
+    const p = r?.players.find((x) => x.token === d.token);
+    if (!p) return reply({ error: 'انتهت الجلسة' });
+    attach(r, p, reply);
+  });
+
+  on('ping', (d, reply) => reply(player?.sent?.socket === socket.id ? player.sent.seq : 0));
+  on('resync', () => {
+    if (!room || player.socket !== socket.id || !room.players.includes(player)) return;
+    player.sent = null; send(room, player);
+  });
+
+  on('action', (d, reply) => {
+    if (!room || !player || player.socket !== socket.id || !room.players.includes(player)) return;
+    if (!Object.hasOwn(actions, d.type)) return;
+    room.touched = Date.now();
+    const error = actions[d.type](room, player, d);
+    reply(error ? { error } : { ok: true });
+    if (!error) sync(room);
+  });
+
+  socket.on('disconnect', detach);
+});
+
+
+  return function connect(send) {
+    const id = uuid(), handlers = {};
+    links.set(id, send);
+    onConnection({ id, on: (e, fn) => { handlers[e] = fn; } });
+    return {
+      receive: (e, d, reply) => handlers[e]?.(d, reply),
+      close: () => { if (links.delete(id)) handlers.disconnect?.(); },
+    };
+  };
+}
+
+
+/* ---------- مسارين للاتصال: PeerJS + وسطاء MQTT العامة (يشتغل المتاح منهما) ---------- */
+const MQ_ROOT = 'mafia-ar-v3/';
+// الوسطاء الذين على منفذ 443 أقل عرضة للحجب من الشبكات (الباقي على منافذ غير قياسية)
+const MQ_BROKERS = ['wss://public:public@public.cloud.shiftr.io', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081', 'wss://broker.emqx.io:8083/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+
+class Emitter {
+  constructor() { this._h = {}; }
+  on(e, f) { (this._h[e] = this._h[e] || []).push(f); return this; }
+  emit(e, ...a) { (this._h[e] || []).slice().forEach((f) => { try { f(...a); } catch (x) { console.error(x); } }); }
+}
+
+// اتصال فوق MQTT: نفس واجهة DataConnection في PeerJS (send / close / open / أحداث open,data,close,error)
+class MqttConn extends Emitter {
+  constructor(peer, cid, remote, isHost) { super(); Object.assign(this, { peer, cid, remote, isHost, open: false, cancelled: false }); }
+  _frame(k, d) { this.peer._send((this.isHost ? 'c/' : 'h/') + this.remote, { cid: this.cid, k, d }); }
+  send(d) { if (this.open) this._frame('d', d); }
+  close() {
+    if (this.open) { this._frame('x'); this._end(); }
+    else { this.cancelled = true; clearInterval(this.retry); this.peer.conns.delete(this.cid); }
+  }
+  _end() { clearInterval(this.retry); this.peer.conns.delete(this.cid); if (this.open) { this.open = false; this.emit('close'); } }
+}
+
+class MqttPeer extends Emitter {
+  constructor(id) {
+    super();
+    this.inst = 'i' + rid(); this.hosting = !!id; this.id = id || this.inst;
+    this.conns = new Map(); this.clients = []; this.seen = new Set(); this.seq = 0;
+    this.destroyed = false; this.opened = false; this.claiming = false; this.claimSeen = []; this.alive = new Map(); this.lastErr = '';
+    this.live = MQ_ROOT + 'live/' + this.id;
+    this.timer = setTimeout(() => this._failOpen(), 15000);
+    MQ_BROKERS.forEach((url, i) => this._broker(url, i));
+  }
+  _broker(url, i) {
+    let c;
+    try {
+      const opts = { clientId: this.inst + '-' + i, clean: true, keepalive: 20, connectTimeout: 9000, reconnectPeriod: 2000 };
+      // وصية: تمسح علامة الحجز تلقائياً إذا انقطع المضيف فجأة
+      if (this.hosting) opts.will = { topic: this.live, payload: '', retain: true, qos: 0 };
+      c = mqtt.connect(url, opts);
+    } catch { return; }
+    this.clients.push(c);
+    c.on('connect', () => {
+      const topics = [MQ_ROOT + 'c/' + this.inst];
+      if (this.hosting) topics.push(MQ_ROOT + 'h/' + this.id, this.live);
+      c.subscribe(topics, { qos: 0 }, (err) => { if (!err && !this.destroyed) { c.ready = true; this._up(); } });
+    });
+    c.on('message', (topic, buf) => this._msg(topic, buf));
+    c.on('close', () => { c.ready = false; });
+    c.on('error', (e) => { this.lastErr = String((e && e.message) || e).slice(0, 40); /* يعيد mqtt.js المحاولة تلقائياً */ });
+  }
+  _up() {
+    if (this.opened || this.claiming) return;
+    if (!this.hosting) return this._open();
+    // حجز الرمز: ١) ننتظر وصول أي حجز قائم ٢) إن وُجد مضيف فعّال نتراجع ٣) ننشر حجزنا وإن تزامن حجزان يفوز الأقدم
+    this.claiming = true;
+    const fresh = (m) => m.inst !== this.inst && Date.now() - m.ts < 300000;
+    setTimeout(() => {
+      if (this.destroyed) return;
+      if (this.claimSeen.some((m) => fresh(m) && m.open)) return this._fatal('unavailable-id');
+      this.since = Date.now(); this._claim();
+      setTimeout(() => {
+        if (this.destroyed) return;
+        const loses = this.claimSeen.some((m) => fresh(m) && (m.open || m.since < this.since || (m.since === this.since && m.inst < this.inst)));
+        return loses ? this._fatal('unavailable-id') : this._open();
+      }, 700);
+    }, 300);
+  }
+  _open() {
+    if (this.opened || this.destroyed) return;
+    this.opened = true; clearTimeout(this.timer);
+    if (this.hosting) { this._claim(); this.hb = setInterval(() => this._claim(), 20000); }
+    this.emit('open', this.id);
+  }
+  _claim() { this._raw(this.live, { inst: this.inst, since: this.since, ts: Date.now(), open: this.opened }, true); }
+  _raw(topic, obj, retain) {
+    const payload = obj == null ? '' : JSON.stringify(obj);
+    this.clients.forEach((c) => { if (c.ready) { try { c.publish(topic, payload, { qos: 0, retain: !!retain }); } catch { /* لا شيء */ } } });
+  }
+  _send(suffix, obj) { obj.m = this.inst + ':' + (++this.seq); this._raw(MQ_ROOT + suffix, obj); }
+  _msg(topic, buf) {
+    const raw = String(buf), liveRoot = MQ_ROOT + 'live/';
+    if (!raw && topic.startsWith(liveRoot)) { this.alive.delete(topic.slice(liveRoot.length)); return; }
+    let m;
+    try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== 'object') return;
+    if (topic.startsWith(liveRoot) && topic !== this.live) { if (m.inst) this.alive.set(topic.slice(liveRoot.length), m); return; }
+    if (topic === this.live) {
+      if (!m.inst) return;
+      this.claimSeen.push(m);
+      // مضيف فعّال رأى مزاحماً كتب فوق حجزه: يعيد تثبيت حجزه
+      if (this.opened && m.inst !== this.inst && !m.open) setTimeout(() => this.opened && !this.destroyed && this._claim(), 200);
+      return;
+    }
+    if (m.m) { // نفس الرسالة قد تصل من أكثر من وسيط
+      if (this.seen.has(m.m)) return;
+      this.seen.add(m.m);
+      if (this.seen.size > 600) this.seen.delete(this.seen.values().next().value);
+    }
+    if (this.hosting && topic === MQ_ROOT + 'h/' + this.id) this._hostFrame(m);
+    else if (topic === MQ_ROOT + 'c/' + this.inst) this._clientFrame(m);
+  }
+  _hostFrame(m) {
+    if (!m.cid) return;
+    let c = this.conns.get(m.cid);
+    if (m.k === 'hi') {
+      if (c) return c._frame('ok');
+      c = new MqttConn(this, m.cid, m.from, true); c.open = true; this.conns.set(m.cid, c);
+      c._frame('ok');
+      return this.emit('connection', c);
+    }
+    if (!c) return;
+    if (m.k === 'd') c.emit('data', m.d); else if (m.k === 'x') c._end();
+  }
+  _clientFrame(m) {
+    const c = this.conns.get(m.cid);
+    if (!c) return;
+    if (m.k === 'ok') { if (!c.open && !c.cancelled) { c.open = true; clearInterval(c.retry); c.emit('open'); } }
+    else if (m.k === 'd') c.emit('data', m.d);
+    else if (m.k === 'x') c._end();
+  }
+  connect(target) {
+    const cid = rid(), c = new MqttConn(this, cid, target, false);
+    this.conns.set(cid, c);
+    let tries = 0;
+    const hello = () => {
+      if (c.open || c.cancelled || this.destroyed) return clearInterval(c.retry);
+      if (tries++ >= 6) { clearInterval(c.retry); this.conns.delete(cid); return c.emit('error', { type: 'peer-unavailable' }); }
+      this._send('h/' + target, { cid, k: 'hi', from: this.inst });
+    };
+    // فحص سريع: المضيف الحي يترك علامة حجز، وبدونها نعتبر الغرفة غير موجودة بدل انتظار المحاولات
+    this.clients.forEach((cl) => { if (cl.ready) { try { cl.subscribe(MQ_ROOT + 'live/' + target, { qos: 0 }); } catch { /* لا شيء */ } } });
+    setTimeout(() => {
+      if (c.open || c.cancelled || this.destroyed) return;
+      if (!this.alive.has(target)) { c.cancelled = true; this.conns.delete(cid); return c.emit('error', { type: 'peer-unavailable' }); }
+      c.retry = setInterval(hello, 900);
+      hello();
+    }, 2500);
+    return c;
+  }
+  _fatal(type, why) { if (this.destroyed) return; this.destroy(); this.emit('error', { type, why }); }
+  _failOpen() { if (!this.opened) this._fatal('network', this.lastErr || (this.clients.length ? 'no-reply' : 'no-socket')); }
+  reconnect() { /* mqtt.js يعيد الاتصال تلقائياً */ }
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true; clearTimeout(this.timer); clearInterval(this.hb);
+    [...this.conns.values()].forEach((c) => c.close());
+    if (this.hosting && this.opened) this._raw(this.live, null, true); // نحرر الحجز
+    setTimeout(() => this.clients.forEach((c) => { try { c.end(false); } catch { /* لا شيء */ } }), 400);
+  }
+}
+
+// اتصال يسابق عدة مسارات: أول مسار يفتح هو الفائز
+class DualConn extends Emitter {
+  constructor(peer, target, opts) { super(); Object.assign(this, { peer, target, opts, open: false, att: new Map(), winner: null, dead: false, t0: Date.now() }); setTimeout(() => this._check(), 4200); }
+  _add(t) {
+    if (this.dead || this.winner || this.att.has(t)) return;
+    let c;
+    try { c = t.peer.connect(this.target, this.opts); } catch { this.att.set(t, { c: null, failed: true }); return this._check(); }
+    const a = { c, failed: false };
+    this.att.set(t, a);
+    c.on('open', () => this._win(a));
+    c.on('error', () => this._miss(t));
+    c.on('close', () => { if (this.winner === a) { this.open = false; this.emit('close'); } else this._miss(t); });
+    c.on('data', (m) => { if (this.winner === a) this.emit('data', m); });
+  }
+  _win(a) {
+    if (this.winner || this.dead) { try { a.c.close(); } catch { /* لا شيء */ } return; }
+    this.winner = a; this.open = true;
+    this.att.forEach((x) => { if (x !== a && x.c) { try { x.c.close(); } catch { /* لا شيء */ } } });
+    this.peer.dcs.delete(this);
+    this.emit('open');
+  }
+  _miss(t) { const a = this.att.get(t); if (a) a.failed = true; this._check(); }
+  _check() {
+    if (this.winner || this.dead || (this.peer.ts.some((t) => t.state === 'pending') && Date.now() - this.t0 < 4000)) return;
+    const live = this.peer.ts.filter((t) => t.state === 'open');
+    if (live.every((t) => (this.att.get(t) || {}).failed)) {
+      this.dead = true; this.peer.dcs.delete(this);
+      this.peer.emit('error', { type: 'peer-unavailable' });
+    }
+  }
+  send(m) { if (this.winner) this.winner.c.send(m); }
+  close() {
+    this.dead = true; this.open = false; this.peer.dcs.delete(this);
+    this.att.forEach((a) => { try { a.c && a.c.close(); } catch { /* لا شيء */ } });
+  }
+}
+
+// نفس واجهة Peer في PeerJS لكن فوق عدة مسارات في نفس الوقت
+class DualPeer extends Emitter {
+  constructor(id, options) {
+    super();
+    this.hosting = !!id; this.id = id || null; this.destroyed = false; this.opened = false;
+    this.ts = []; this.dcs = new Set();
+    const add = (name, make) => {
+      let peer;
+      try { peer = make(); } catch (e) { console.warn(name, 'init failed', e); return; }
+      const t = { name, peer, state: 'pending', why: '' };
+      this.ts.push(t);
+      peer.on('open', () => { if (t.state !== 'pending' || this.destroyed) return; t.state = 'open'; this._settle(); this.dcs.forEach((dc) => dc._add(t)); });
+      peer.on('connection', (c) => { if (!this.destroyed) this.emit('connection', c); });
+      peer.on('disconnected', () => { if (name === 'pj') this.emit('disconnected'); });
+      peer.on('error', (err) => {
+        if (this.destroyed) return;
+        if (err.type === 'unavailable-id') return this._fatal('unavailable-id');
+        if (err.type === 'peer-unavailable') return this._missing(t, err);
+        if (t.state === 'pending') {
+          t.state = 'failed'; t.why = err.why || err.type || 'error';
+          try { peer.destroy(); } catch { /* لا شيء */ }
+          this._settle(); this.dcs.forEach((dc) => dc._check());
+        } // بعد الفتح: نتجاهل، نبض اللعبة يكشف الانقطاع
+      });
+    };
+    if (typeof Peer !== 'undefined') add('pj', () => new Peer(id || undefined, options));
+    if (typeof mqtt !== 'undefined') add('mq', () => new MqttPeer(id));
+    this.timer = setTimeout(() => {
+      this.ts.forEach((t) => { if (t.state === 'pending') { t.state = 'failed'; t.why = 'timeout'; } });
+      this._settle();
+    }, 18000);
+    if (!this.ts.length) setTimeout(() => this.emit('error', { type: 'no-library' }), 0);
+  }
+  _settle() {
+    if (this.opened || this.destroyed) return;
+    const pending = this.ts.some((t) => t.state === 'pending');
+    if (this.ts.some((t) => t.state === 'open')) {
+      if (!this.hosting || !pending) return this._open();
+      if (!this.grace) this.grace = setTimeout(() => this._open(), 2500); // المضيف ينتظر قليلاً ليتأكد أن الرمز غير محجوز
+      return;
+    }
+    if (!pending && this.ts.length) {
+      const detail = this.ts.map((t) => `${t.name}:${t.why || t.state}`).join(' ');
+      this.destroy();
+      this.emit('error', { type: 'network', detail });
+    }
+  }
+  _open() {
+    if (this.opened || this.destroyed) return;
+    this.opened = true; clearTimeout(this.timer); clearTimeout(this.grace);
+    this.emit('open', this.id);
+  }
+  _fatal(type) { if (this.opened || this.destroyed) return; this.destroy(); this.emit('error', { type }); }
+  _missing(t, err) { // PeerJS يذكر رمز الغرفة في نص الخطأ
+    const msg = String((err && err.message) || '');
+    const hit = [...this.dcs].filter((dc) => msg.includes(dc.target));
+    (hit.length ? hit : [...this.dcs]).forEach((dc) => dc._miss(t));
+  }
+  connect(target, opts) {
+    const dc = new DualConn(this, target, opts);
+    this.dcs.add(dc);
+    this.ts.forEach((t) => { if (t.state === 'open') dc._add(t); });
+    dc._check();
+    return dc;
+  }
+  reconnect() { this.ts.forEach((t) => { if (t.name === 'pj' && t.state === 'open' && t.peer.reconnect) t.peer.reconnect(); }); }
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true; clearTimeout(this.timer); clearTimeout(this.grace); this.dcs.clear();
+    this.ts.forEach((t) => { try { t.peer.destroy(); } catch { /* لا شيء */ } });
+  }
+}
+
+function createSocket() {
+  const handlers = {};
+  const fire = (e, d) => handlers[e]?.(d);
+  const copy = (x) => JSON.parse(JSON.stringify(x ?? null));
+  let link = null, peer = null, hosting = null;
+  const guests = new Set(); // اتصالات اللاعبين عند المضيف
+
+  const drop = () => { const p = peer; link = peer = null; guests.clear(); p?.destroy(); };
+
+  // دمج التحديثات الجزئية؛ وإذا ضاع تحديث نطلب الحالة كاملة
+  let cache = null, seq = 0, askedAt = 0;
+  const resync = () => { if (Date.now() - askedAt > 1500) { askedAt = Date.now(); link?.('resync', {}, () => {}); } };
+  function receive(e, d) {
+    if (e === 'state') { cache = d; seq = d.seq; askedAt = 0; return fire('state', { ...d, fresh: true }); }
+    if (e === 'hostleft') { drop(); return fire('hostleft'); }
+    if (e !== 'patch') return fire(e, d);
+    if (cache && d.seq <= seq) return;
+    if (!cache || d.seq !== seq + 1) return resync();
+    seq = d.seq;
+    cache = { ...cache, ...d.set };
+    for (const k of d.del) delete cache[k];
+    for (const [k, msgs] of Object.entries(d.add)) cache[k] = [...(cache[k] || []), ...msgs].slice(k === 'chat' ? -60 : -40);
+    fire('state', { ...cache, fresh: 'remaining' in d.set });
+  }
+
+  // إغلاق صفحة المضيف ينهي الغرفة: نبلّغ اللاعبين قبل المغادرة
+  addEventListener('pagehide', (e) => {
+    if (!e.persisted && hosting) guests.forEach((c) => { try { c.send({ e: 'hostleft' }); } catch { /* لا شيء */ } });
+  });
+
+  // المضيف يتصل بنفسه محلياً ويستقبل الآخرين عبر PeerJS
+  function startHost(data, reply, code = makeCode(), taken) {
+    drop(); hosting = null;
+    let answered = false;
+    const done = (r) => { if (answered) return; answered = true; clearTimeout(limit); reply(r); };
+    const fail = (why) => { drop(); done({ error: why }); };
+    const limit = setTimeout(() => fail('تعذر الوصول لخادم الربط. تأكد من الإنترنت أو جرّب شبكة أخرى'), 24000);
+    // مهلة قصيرة قبل الإغلاق حتى تصل رسالة "انتهت الغرفة"
+    const connect = createHost(code, () => { hosting = null; setTimeout(() => { if (peer === p) drop(); }, 800); });
+    const p = new DualPeer(PREFIX + code, PEER_CONFIG);
+    peer = p;
+    p.on('open', () => {
+      hosting = code;
+      cache = null;
+      const local = connect((e, d) => { const c = copy(d); queueMicrotask(() => receive(e, c)); });
+      link = (e, d, r) => local.receive(e, d, r);
+      link('create', data, done);
+    });
+    p.on('connection', (conn) => {
+      let seen = Date.now();
+      const c = connect((e, d) => conn.open && conn.send({ e, d }));
+      guests.add(conn);
+      const end = () => { guests.delete(conn); clearInterval(beat); c.close(); conn.close(); };
+      const beat = setInterval(() => { if (Date.now() - seen > 12000) end(); }, 3000);
+      conn.on('data', (m) => {
+        seen = Date.now();
+        if (m.e === 'ping') return c.receive('ping', null, (n) => conn.send({ e: 'pong', d: n }));
+        c.receive(m.e, m.d, (res) => conn.send({ ack: m.id, d: res }));
+      });
+      conn.on('close', end);
+    });
+    p.on('disconnected', () => setTimeout(() => !p.destroyed && p.reconnect(), 2000));
+    p.on('error', (err) => {
+      if (hosting) return;
+      // الرمز العام محجوز من مضيف آخر: جرّب الرمز التالي
+      if (err.type === 'unavailable-id' && taken) { answered = true; clearTimeout(limit); drop(); return taken(); }
+      fail(`تعذر الوصول لخوادم الربط. جرّب شبكة أخرى`);
+    });
+  }
+
+  // إنشاء غرفة عامة: نحجز أول رمز عام فاضي
+  function startPublicHost(data, reply) {
+    let i = 0;
+    const next = () => {
+      if (++i > PUBLIC_SLOTS) return reply({ error: 'كل الغرف العامة ممتلئة حالياً، جرّب بعد قليل' });
+      startHost({ ...data, public: true }, reply, publicCode(i), next);
+    };
+    next();
+  }
+
+  // نسأل كل الرموز العامة دفعة واحدة ونرجع الغرف المفتوحة للانضمام
+  function probePublic(done) {
+    drop();
+    const p = new DualPeer(null, PEER_CONFIG);
+    peer = p;
+    const found = [], conns = [];
+    let pending = PUBLIC_SLOTS, finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true; clearTimeout(timer);
+      conns.forEach((c) => { try { c.close(); } catch { /* لا شيء */ } });
+      if (peer === p) drop(); else p.destroy();
+      done(found);
+    };
+    const settle = () => { if (--pending <= 0) finish(); };
+    const timer = setTimeout(finish, 6000);
+    p.on('error', (err) => (err.type === 'peer-unavailable' ? settle() : finish()));
+    p.on('open', () => {
+      for (let i = 1; i <= PUBLIC_SLOTS; i++) {
+        const code = publicCode(i);
+        const conn = p.connect(PREFIX + code, { reliable: true });
+        let got = false;
+        const end = () => { if (!got) { got = true; settle(); } };
+        conns.push(conn);
+        conn.on('open', () => conn.send({ e: 'peek', id: 1 }));
+        conn.on('data', (m) => { if (m.ack) { if (m.d?.ok && m.d.open) found.push({ code, players: m.d.players }); end(); } });
+        conn.on('close', end);
+      }
+    });
+  }
+
+  // المباراة العامة: انضم لأكثر غرفة عامة امتلاءً، وإن لم توجد أنشئ واحدة
+  function findPublic(data, reply) {
+    probePublic((found) => {
+      const list = found.sort((a, b) => b.players - a.players);
+      const tryNext = () => {
+        const room = list.shift();
+        if (!room) return startPublicHost(data, (r) => reply(r.error ? r : { ...r, host: true }));
+        joinHost(room.code, (ok) => {
+          if (!ok) return tryNext();
+          link('join', { ...data, code: room.code }, (r) => {
+            if (!r.error) return reply(r);
+            drop();
+            if (['اللعبة بدأت، انتظر الجولة القادمة', 'الغرفة ممتلئة'].includes(r.error)) tryNext();
+            else reply(r);
+          });
+        });
+      };
+      tryNext();
+    });
+  }
+
+  function joinHost(code, done) {
+    drop();
+    const p = new DualPeer(null, PEER_CONFIG);
+    peer = p;
+    let beat, seen, finished = false;
+    const waiting = new Map();
+    const lost = (why) => {
+      if (peer !== p) return;
+      clearInterval(beat); drop();
+      if (finished) fire('disconnect');
+      else { finished = true; done(false, why); }
+    };
+    const timeout = setTimeout(() => { if (!finished) lost('timeout'); }, 22000);
+    p.on('error', (err) => { clearTimeout(timeout); console.warn('peer error:', err.type, err.detail || ''); lost(err.detail || err.type); });
+    p.on('open', () => {
+      const conn = p.connect(PREFIX + code, { reliable: true });
+      let n = 0;
+      conn.on('open', () => {
+        clearTimeout(timeout);
+        finished = true; seen = Date.now(); cache = null;
+        link = (e, d, r) => { waiting.set(++n, r); conn.send({ e, d, id: n }); };
+        beat = setInterval(() => {
+          if (peer !== p) return clearInterval(beat);
+          if (Date.now() - seen > 12000) return lost();
+          conn.send({ e: 'ping' });
+        }, 3000);
+        done(true);
+      });
+      conn.on('data', (m) => {
+        seen = Date.now();
+        if (m.ack) { waiting.get(m.ack)?.(m.d); waiting.delete(m.ack); }
+        else if (m.e === 'pong') { if (m.d > seq) resync(); }
+        else receive(m.e, m.d);
+      });
+      conn.on('close', lost);
+    });
+  }
+
+  // إعادة المحاولة بعد انقطاع الاتصال
+  let tries = 0;
+  function retry() {
+    const s = store.get();
+    if (!s || link || peer) return;
+    if (s.host || ++tries > 8) { tries = 0; return fire('gone'); }
+    fire('retrying', tries);
+    joinHost(s.code, (ok) => (ok ? (tries = 0, fire('connect')) : setTimeout(retry, 3000)));
+  }
+
+  return {
+    on(e, fn) {
+      handlers[e] = e === 'disconnect' ? () => { fn(); setTimeout(retry, 1500); } : fn;
+    },
+    emit(e, d, reply = () => {}) {
+      if ((e === 'create' || e === 'join' || e === 'public') && typeof Peer === 'undefined' && typeof mqtt === 'undefined') return reply({ error: 'لم تُحمّل مكتبة الاتصال. افتح الملف في Chrome أو Safari مع إنترنت' });
+      if (e === 'create') return String(d.name).trim() ? startHost(d, reply) : reply({ error: 'اكتب اسمك' });
+      if (e === 'public') return String(d.name).trim() ? findPublic(d, reply) : reply({ error: 'اكتب اسمك' });
+      if (e === 'join') {
+        const code = d.code.trim().toUpperCase();
+        const attempt = (n) => joinHost(code, (ok, why) => {
+          if (ok) return link(e, d, reply);
+          const missing = why === 'peer-unavailable';
+          if (n < (missing ? 2 : 3)) {
+            if (n === 1) fire('toast', missing ? 'نعيد المحاولة…' : 'الاتصال بطيء، نعيد المحاولة…');
+            return setTimeout(() => attempt(n + 1), missing ? 1500 : 500);
+          }
+          reply({ error: missing ? 'لم نجد الغرفة، تأكد من الرمز وأن المضيف فاتح اللعبة' : 'تعذر الاتصال بالمضيف. جرّب نفس شبكة الواي فاي، أو اطلب من المضيف إنشاء غرفة جديدة' });
+        });
+        return attempt(1);
+      }
+      link?.(e, d, reply);
+    },
+    disconnect() { tries = 0; drop(); },
+    start() {
+      // المضيف الذي يعيد تحميل الصفحة يفقد الغرفة
+      if (store.get()) retry();
+    },
+  };
+}
+'use strict';
+const socket = createSocket();
+const app = document.getElementById('app');
+/* ---------- اللغة: كل لاعب يختار لغته على جهازه ---------- */
+let lang = 'ar';
+try { if (localStorage.mafiaLang === 'en') lang = 'en'; } catch { /* التخزين محظور */ }
+const L = (ar, en) => (lang === 'en' ? en : ar);
+
+// رسائل المضيف تصل بالعربية، ونترجمها هنا عند العرض
+const ERRORS_EN = {
+  'تعذر الوصول لخادم الربط. تأكد من الإنترنت أو جرّب شبكة أخرى': "Can't reach the connection server. Check your internet or try another network",
+  'لم تُحمّل مكتبة الاتصال. افتح الملف في Chrome أو Safari مع إنترنت': "The connection library didn't load. Open the file in Chrome or Safari with internet",
+  'لم نجد الغرفة، تأكد من الرمز وأن المضيف فاتح اللعبة': 'Room not found. Check the code and that the host has the game open',
+  'اكتب اسمك': 'Enter your name',
+  'السيرفر ممتلئ': 'The server is full',
+  'رمز الغرفة غير صحيح': 'Wrong room code',
+  'اللعبة بدأت، انتظر الجولة القادمة': 'The game has started, wait for the next one',
+  'الغرفة ممتلئة': 'The room is full',
+  'الاسم مستخدم، اختر غيره': 'That name is taken, choose another',
+  'انتهت الجلسة': 'Your session has ended',
+  'يوجد لاعب غير متصل، انتظره أو أزله': 'A player is offline. Wait for them or remove them',
+  'لا يمكن اغتيال زميلك': "You can't kill your teammate",
+  'استخدمت رصاصتك سابقاً': 'You already used your bullet',
+  'اختر لاعباً من خارج فريقك': 'Choose someone outside your team',
+  'فريق المافيا كبير جداً لهذا العدد، أوقف الجاسوس أو المزوّر': 'The Mafia team is too big for this many players. Turn off the Spy or Framer',
+  'حميت نفسك سابقاً': 'You already protected yourself once',
+  'اختر لاعباً آخر': 'Choose another player',
+  'الأموات لا يتكلمون 🤫': "The dead don't talk 🤫",
+  'لا يمكن الخروج أثناء المباراة': "You can't leave during a game",
+  'كل الغرف العامة ممتلئة حالياً، جرّب بعد قليل': 'All public rooms are busy right now, try again shortly',
+  'نعيد المحاولة…': 'Retrying…',
+  'الاتصال بطيء، نعيد المحاولة…': 'Slow connection, retrying…',
+  'تعذر الاتصال بالمضيف. جرّب نفس شبكة الواي فاي، أو اطلب من المضيف إنشاء غرفة جديدة': "Couldn't connect to the host. Try the same Wi‑Fi, or ask the host to create a new room",
+  'رسائل كثيرة بسرعة، انتظر لحظة': "You're sending messages too fast, wait a moment",
+};
+const ERROR_PATTERNS_EN = [
+  [/^تحتاج (\d+) لاعبين على الأقل$/, (n) => `You need at least ${n} players`],
+  [/^أقصى عدد للمافيا مع هذا العدد: (\d+)$/, (n) => `Maximum Mafia for this many players: ${n}`],
+  [/^تعذر إنشاء الغرفة \((.*)\)$/, (type) => `Couldn't create the room (${type})`],
+];
+function tr(text) {
+  if (lang !== 'en') return text;
+  if (Object.hasOwn(ERRORS_EN, text)) return ERRORS_EN[text];
+  for (const [pattern, fmt] of ERROR_PATTERNS_EN) {
+    const m = text.match(pattern);
+    if (m) return fmt(m[1]);
+  }
+  return text;
+}
+function announcementText(a) {
+  if (a.type === 'quiet') return L('مرّت الليلة بسلام ولم يُقتل أحد.', 'The night passed peacefully. No one was killed.');
+  if (a.type === 'saved') return L('حاول أحدهم القتل، لكن الطبيب أنقذ الضحية!', 'Someone tried to kill, but the Doctor saved the victim!');
+  const names = a.names.map((n) => `«${n}»`).join(L(' و', ' and '));
+  const extra = a.saved ? L(' وأنقذ الطبيب ضحية أخرى.', ' The Doctor saved another victim.') : '';
+  const many = a.names.length > 1;
+  return L(`وُجد ${names} ${many ? 'مقتولَين' : 'مقتولاً'} صباح اليوم.`, `${names} ${many ? 'were' : 'was'} found dead this morning.`) + extra;
+}
+
+const ALL_ROLES = {
+  ar: {
+    mafia: ['🔪', 'المافيا', 'اتفق ليلاً مع زملائك على ضحية، وتخفَّ نهاراً.'],
+    doctor: ['🩺', 'الطبيب', 'احمِ لاعباً كل ليلة. حماية نفسك مرة واحدة فقط.'],
+    detective: ['🕵️', 'المحقق', 'تحقق كل ليلة من لاعب: مافيا أم بريء.'],
+    spy: ['🕶️', 'الجاسوس', 'من فريق المافيا لكنك لا تقتل. تعرف زملاءك، وكل ليلة تكشف الدور الحقيقي للاعب.'],
+    citizen: ['🧑', 'مواطن', 'ناقش وصوّت لطرد المافيا.'],
+    jester: ['🃏', 'الجوكر', 'تفوز إذا جعلتهم يطردونك بالتصويت نهاراً.'],
+    vigilante: ['🔫', 'القنّاص', 'من المواطنين. معك رصاصة واحدة طوال اللعبة تطلقها ليلاً، وقد تصيب بريئاً.'],
+    mayor: ['🎖️', 'العمدة', 'من المواطنين. اكشف نفسك نهاراً متى شئت فيصبح صوتك بصوتين.'],
+    framer: ['🖋️', 'المزوّر', 'من فريق المافيا ولا تقتل. كل ليلة تلفّق تهمة للاعب فيظهر للمحقق أنه مافيا.'],
+  },
+  en: {
+    mafia: ['🔪', 'Mafia', 'Agree on a victim with your team at night, and blend in by day.'],
+    doctor: ['🩺', 'Doctor', 'Protect one player each night. You can protect yourself only once.'],
+    detective: ['🕵️', 'Detective', 'Investigate one player each night: Mafia or innocent.'],
+    spy: ['🕶️', 'Spy', 'You are on the Mafia team but you cannot kill. You know your team, and each night you learn one player\'s exact role.'],
+    citizen: ['🧑', 'Citizen', 'Discuss and vote to throw out the Mafia.'],
+    jester: ['🃏', 'Jester', 'You win if you get them to vote you out during the day.'],
+    vigilante: ['🔫', 'Vigilante', 'On the town side. You have one bullet for the whole game to fire at night, and it can hit an innocent.'],
+    mayor: ['🎖️', 'Mayor', 'On the town side. Reveal yourself by day whenever you like and your vote counts twice.'],
+    framer: ['🖋️', 'Framer', 'On the Mafia team but you cannot kill. Each night you frame a player so the Detective sees them as Mafia.'],
+  },
+};
+let ROLES;
+function applyLanguage() {
+  ROLES = ALL_ROLES[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = L('rtl', 'ltr');
+  document.title = L('مافيا أونلاين', 'Mafia Online');
+  document.getElementById('menu').setAttribute('aria-label', L('القائمة', 'Menu'));
+}
+function setLanguage(next) {
+  lang = next;
+  try { localStorage.mafiaLang = next; } catch { /* التخزين محظور */ }
+  applyLanguage();
+  if (replaced) showReplaced();
+  else if (state) render();
+  else {
+    // نحافظ على ما كتبه اللاعب في الصفحة الرئيسية
+    const name = document.getElementById('name')?.value, code = document.getElementById('code')?.value;
+    home();
+    if (name != null) document.getElementById('name').value = name;
+    if (code != null) document.getElementById('code').value = code;
+  }
+}
+// الزر يعرض اللغة الأخرى باسمها
+const langButton = (after) => h('button', { class: 'ghost', lang: L('en', 'ar'), onclick: () => { setLanguage(L('en', 'ar')); after?.(); } }, L('🌐 English', '🌐 العربية'));
+let replaced = false;
+const showReplaced = () => app.replaceChildren(h('h2', null, L('فُتحت اللعبة في نافذة أخرى', 'The game was opened in another window')));
+applyLanguage();
+
+let state = null;
+let deadline = null;
+let showRole = false;
+let nightOpen = false; // شاشة الليل مغطاة حتى يلمسها صاحبها
+let lastScreen = '';
+// sessionStorage للتبويب الحالي، و localStorage للعودة بعد إغلاق المتصفح
+const store = {
+  get() { try { return JSON.parse(sessionStorage.mafia || localStorage.mafia || 'null'); } catch { return null; } },
+  set(v) { try { sessionStorage.mafia = localStorage.mafia = JSON.stringify(v); } catch { /* التخزين محظور */ } },
+  clear() { try { sessionStorage.removeItem('mafia'); localStorage.removeItem('mafia'); } catch { /* لا شيء */ } },
+};
+let session = store.get();
+
+// كل النصوص تمر عبر textContent لمنع حقن HTML من أسماء اللاعبين
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith('on')) { if (v) { el[k] = (...a) => { v(...a); }; (el._on ||= []).push(k); } } // بدون return: إرجاع false كان يلغي الكتابة
+    else if (k === 'class') el.className = v;
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter((x) => x != null && x !== false));
+  return el;
+}
+
+// تحديث الصفحة في مكانها: العنصر الموجود يبقى (مع التركيز والتمرير والحركة) ويتغير محتواه فقط
+const signature = (n) => (n.nodeType === 3 ? '#' : `${n.tagName}|${n.dataset.k ?? (n.tagName === 'BUTTON' ? '' : n.classList[0] ?? '')}`);
+function patchChildren(parent, fresh) {
+  const pool = new Map();
+  for (const n of parent.childNodes) { const s = signature(n); if (!pool.has(s)) pool.set(s, []); pool.get(s).push(n); }
+  const matches = fresh.map((n) => pool.get(signature(n))?.shift());
+  for (const list of pool.values()) list.forEach((n) => n.remove()); // نحذف الزائد أولاً حتى لا نحرّك البقية
+  fresh.forEach((n, i) => {
+    const old = matches[i];
+    if (old) patchNode(old, n);
+    const node = old || n;
+    if (parent.childNodes[i] !== node) parent.insertBefore(node, parent.childNodes[i] || null);
+  });
+}
+function patchNode(old, next) {
+  if (old.nodeType === 3) { if (old.nodeValue !== next.nodeValue) old.nodeValue = next.nodeValue; return; }
+  const keep = ['fresh', 'dies'].filter((c) => old.classList.contains(c));
+  for (const { name } of [...old.attributes]) if (!next.hasAttribute(name)) old.removeAttribute(name);
+  for (const { name, value } of [...next.attributes]) if (old.getAttribute(name) !== value) old.setAttribute(name, value);
+  if (keep.length) old.classList.add(...keep);
+  for (const k of old._on || []) old[k] = null;
+  for (const k of next._on || []) old[k] = next[k];
+  old._on = next._on;
+  if (old.type === 'checkbox') old.checked = next.checked;
+  if (old.tagName !== 'INPUT') patchChildren(old, [...next.childNodes]);
+}
+
+function toast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+const act = (type, data = {}, after) => socket.emit('action', { type, ...data }, (r) => { if (r.error) toast(tr(r.error)); after?.(r); });
+
+let busy = false;
+function enter(event, data) {
+  if (busy) return;
+  if (!data.name.trim()) { const n = document.getElementById('name'); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); n.focus(); return toast(L('اكتب اسمك أولاً', 'Enter your name first')); }
+  if (event === 'join' && data.code.trim().length !== 4) return toast(L('رمز الغرفة من ٤ خانات', 'The room code is 4 characters'));
+  busy = true; document.body.classList.add('busy');
+  socket.emit(event, data, (r) => {
+    busy = false; document.body.classList.remove('busy');
+    if (r.error) return toast(tr(r.error));
+    session = { code: r.code, token: r.token, host: event === 'create' || !!r.host };
+    store.set(session);
+  });
+}
+
+function reset() {
+  session = state = deadline = null;
+  document.getElementById('net').hidden = true;
+  store.clear();
+  home();
+}
+
+/* ---------- الاتصال وإعادة الاتصال ---------- */
+socket.on('connect', () => {
+  document.getElementById('net').hidden = true;
+  if (!session) return;
+  socket.emit('resume', session, (r) => { if (r.error) { reset(); toast(tr(r.error)); } });
+});
+const netBanner = (tries) => {
+  const net = document.getElementById('net');
+  net.replaceChildren(
+    `${L('انقطع الاتصال بالمضيف… نعيد المحاولة', 'Lost the host… retrying')}${tries ? ` (${tries}/8)` : ''} `,
+    h('button', { class: 'ghost', onclick: () => { socket.disconnect(); reset(); } }, L('خروج', 'Leave')));
+  net.hidden = false;
+};
+socket.on('disconnect', () => netBanner());
+socket.on('retrying', netBanner);
+socket.on('gone', () => { reset(); toast(L('انتهت الغرفة: المضيف غير موجود', 'The room has ended: the host is gone')); });
+socket.on('hostleft', () => { reset(); toast(L('المضيف أغلق اللعبة، فانتهت الغرفة', 'The host closed the game, so the room has ended')); });
+socket.on('toast', (t) => toast(tr(t)));
+socket.on('kicked', () => { reset(); toast(L('خرجت من الغرفة', 'You left the room')); });
+socket.on('replaced', () => { socket.disconnect(); replaced = true; showReplaced(); });
+// شاشة المضيف إذا انطفأت انقطعت الغرفة، فنبقيها مضاءة
+let wakeLock = null;
+async function keepAwake() {
+  if (!session?.host || wakeLock || document.hidden || !navigator.wakeLock) return;
+  wakeLock = true;
+  try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+  catch { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => { if (state) keepAwake(); });
+socket.on('state', (s) => {
+  if (!state || state.phase !== s.phase) showRole = nightOpen = false;
+  state = s;
+  if (s.fresh) deadline = s.remaining == null ? null : Date.now() + s.remaining;
+  keepAwake();
+  render();
+});
+
+/* ---------- المؤثرات الصوتية: تُولَّد داخل المتصفح بدون ملفات ---------- */
+const sfx = (() => {
+  let ctx = null, muted = false;
+  try { muted = localStorage.mafiaMute === '1'; } catch { /* التخزين محظور */ }
+  // المتصفحات لا تسمح بالصوت قبل أول لمسة
+  const unlock = () => {
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch { /* لا صوت */ }
+  };
+  addEventListener('pointerdown', unlock, true);
+  addEventListener('keydown', unlock, true);
+  const tone = (freq, at = 0, dur = 0.5, type = 'sine', vol = 0.18, to = null) => {
+    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
+  };
+  const knock = (at) => { tone(160, at, 0.22, 'triangle', 0.5, 55); tone(900, at, 0.04, 'square', 0.08, 200); };
+  const sounds = {
+    night() { [[523, 0], [392, 0.28], [262, 0.56]].forEach(([f, at]) => { tone(f, at, 1.6); tone(f * 2.76, at, 0.7, 'sine', 0.03); }); },
+    day() { [392, 523, 659].forEach((f, i) => tone(f, i * 0.14, 0.8)); },
+    vote() { tone(587, 0, 0.3, 'triangle'); tone(587, 0.18, 0.5, 'triangle'); },
+    tick() { tone(1150, 0, 0.06, 'square', 0.05); },
+    death() { tone(220, 0, 0.7, 'sawtooth', 0.12, 110); tone(233, 0, 0.7, 'sawtooth', 0.1, 116); },
+    gavel() { knock(0); knock(0.28); knock(0.56); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.6, 'triangle')); },
+    jester() { [784, 740, 698, 1047, 1319].forEach((f, i) => tone(f, i * 0.12, i > 3 ? 0.9 : 0.18, 'square', 0.07)); },
+  };
+  return {
+    play(name) { if (!muted && ctx && ctx.state === 'running') sounds[name]?.(); },
+    get muted() { return muted; },
+    toggle() { muted = !muted; try { localStorage.mafiaMute = muted ? '1' : '0'; } catch { /* التخزين محظور */ } return muted; },
+  };
+})();
+function phaseSound() {
+  const p = state.phase;
+  if (p === 'night') sfx.play('night');
+  else if (p === 'vote') sfx.play('vote');
+  else if (p === 'day') sfx.play(state.announcement?.type === 'death' ? 'death' : 'day');
+  else if (p === 'result') sfx.play(state.result?.outId ? 'gavel' : 'vote');
+  else if (p === 'ended') sfx.play(state.winner === 'jester' ? 'jester' : 'win');
+}
+
+/* ---------- أجزاء مشتركة ---------- */
+function timeText() {
+  const s = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+let lastTick = 0;
+setInterval(() => {
+  const t = document.querySelector('.timer');
+  if (!t || !deadline) return;
+  t.textContent = timeText();
+  const s = Math.ceil((deadline - Date.now()) / 1000);
+  if (s >= 1 && s <= 5 && s !== lastTick && ['night', 'day', 'vote'].includes(state?.phase)) sfx.play('tick');
+  lastTick = s;
+}, 250);
+
+const topBar = (title) => h('div', { class: 'top' }, h('span', null, title), deadline && h('span', { class: 'timer' }, timeText()));
+
+function roleCard() {
+  const [icon, name, desc] = ROLES[state.me.role];
+  const toggle = () => { showRole = !showRole; render(); };
+  if (!showRole) return h('button', { class: 'ghost', onclick: toggle }, L('👁️ إظهار دوري السري', '👁️ Show my secret role'));
+  const mates = isTeam(state.me.role) ? state.players.filter((p) => isTeam(p.role) && p.id !== state.me.id).map((p) => `${p.name} ${ROLES[p.role][0]}`) : [];
+  const canReveal = state.me.role === 'mayor' && state.me.alive && !state.mayorId && ['day', 'vote'].includes(state.phase);
+  return h('div', { class: `card role ${state.me.role}`, 'data-k': 'role' },
+    h('div', { class: 'hero' }, icon), h('h2', null, name), h('p', null, desc),
+    mates.length > 0 && h('p', null, L(`زملاؤك: ${mates.join('، ')}`, `Your team: ${mates.join(', ')}`)),
+    canReveal && h('button', { onclick: () => confirm(L('تكشف أنك العمدة أمام الجميع؟', 'Reveal to everyone that you are the Mayor?')) && act('reveal') }, L('🎖️ اكشف أنك العمدة', '🎖️ Reveal as Mayor')),
+    h('button', { class: 'ghost', onclick: toggle }, L('🙈 إخفاء', '🙈 Hide')));
+}
+
+const seen = new Set(), fallen = new Set();
+// اللاعبون حول طاولة مستديرة؛ إذا مُرر pick تصبح المقاعد أزرار اختيار
+function grid({ pick, selected, canPick, note, center, empty = 0 } = {}) {
+  const n = state.players.length + empty;
+  const at = (i) => { const a = (i / n) * 2 * Math.PI + Math.PI / 2; return `left:${50 + 41 * Math.cos(a)}%;top:${50 + 43 * Math.sin(a)}%;--i:${i}`; };
+  const seats = state.players.map((p, i) => {
+    const can = pick && p.alive && canPick(p);
+    const fresh = !seen.has(p.id); seen.add(p.id);
+    const dies = !p.alive && !fallen.has(p.id); if (!p.alive) fallen.add(p.id); else fallen.delete(p.id);
+    const extra = note ? note(p) : '';
+    return h(can ? 'button' : 'div', {
+      class: ['seat', fresh && 'fresh', !p.alive && 'dead', dies && 'dies', !p.online && 'off', can && 'can', selected === p.id && 'selected', p.id === state.me.id && 'me'].filter(Boolean).join(' '),
+      style: at(i), onclick: can ? () => pick(p.id) : null, title: p.name,
+    },
+    h('i', null, !p.alive ? '💀' : p.role ? ROLES[p.role][0] : p.bot ? '🤖' : [...p.name][0]),
+    h('span', null, `${p.id === state.hostId ? '👑' : ''}${p.name}`),
+    extra && h('em', null, extra));
+  });
+  for (let k = 0; k < empty; k++) seats.push(h('div', { class: 'seat empty', style: at(state.players.length + k) }, h('i', null, '+')));
+  return h('div', { class: `table ${n > 12 ? 'crowd' : ''}` }, h('div', { class: 'felt' }, center), seats);
+}
+
+function chatBox(messages, title, canWrite) {
+  // المعرّف chatInput (كان 'chat' فيتعارض مع خانة إعداد الشات في الصالة)
+  const input = h('input', { id: 'chatInput', maxlength: 200, dir: 'auto', placeholder: L('اكتب رسالة…', 'Type a message…'), autocomplete: 'off', enterkeyhint: 'send',
+    onkeydown: (e) => { if (e.key === 'Enter') send(e); } });
+  const send = (e) => {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    // إذا رُفضت الرسالة نرجع النص حتى لا يضيع
+    act('chat', { text }, (r) => { const box = document.getElementById('chatInput'); if (r.error && box && !box.value) box.value = text; });
+    input.focus({ preventScroll: true });
+  };
+  return h('div', { class: 'card', 'data-k': 'chat' }, h('h3', null, title),
+    h('div', { class: 'log' }, messages.map((m) => h('div', { 'data-k': m.id }, h('b', null, h('bdi', null, m.name), ': '), h('bdi', null, m.text)))),
+    canWrite && h('div', { class: 'row' }, input, h('button', { style: 'flex:0', onmousedown: (e) => e.preventDefault(), onclick: send }, L('إرسال', 'Send'))));
+}
+
+// إذا ترك اللاعب الصفحة أو فقدت التركيز نغطي الأسرار
+function coverSecrets() {
+  if (!state || (!nightOpen && !showRole)) return;
+  nightOpen = showRole = false;
+  render();
+}
+addEventListener('blur', coverSecrets);
+document.addEventListener('visibilitychange', () => { if (document.hidden) coverSecrets(); });
+
+/* ---------- الشاشات ---------- */
+function home() {
+  document.body.className = 'dusk menu';
+  seen.clear(); fallen.clear(); lastScreen = '';
+  const invited = new URLSearchParams(location.search).get('room') || '';
+  const name = h('input', { id: 'name', maxlength: 16, dir: 'auto', placeholder: L('اسمك في المدينة', 'Your name in town'), autocomplete: 'nickname' });
+  const join = () => enter('join', { name: name.value, code: code.value });
+  const code = h('input', { id: 'code', maxlength: 4, placeholder: L('الرمز', 'Code'), value: invited, dir: 'ltr', autocapitalize: 'characters', onkeydown: (e) => { if (e.key === 'Enter') join(); } });
+  app.className = 'enter';
+  app.replaceChildren(h('h1', { class: 'logo' }, L('مافيا', 'Mafia')), h('p', { class: 'muted' }, L('المدينة تنام… وأحدكم لا ينام.', "The town sleeps… but one of you doesn't.")),
+    h('div', { class: 'card' }, name,
+      h('button', { class: 'big', onclick: () => enter('public', { name: name.value }) }, L('🌍 مباراة عامة', '🌍 Public match')),
+      h('p', { class: 'muted' }, L('ندخلك أي غرفة مفتوحة بدون رمز، وإذا ما فيه ننشئ لك غرفة ينضم لها الآخرون', 'We drop you into an open room with no code, or open one for others to join')),
+      h('button', { class: 'big ghost', onclick: () => enter('create', { name: name.value }) }, L('🕯️ إنشاء غرفة خاصة', '🕯️ Create a private room')),
+      h('div', { class: 'row' }, code, h('button', { class: 'ghost', onclick: join }, L('انضمام', 'Join')))),
+    h('button', { class: 'ghost', onclick: openMenu }, L('📜 طريقة اللعب', '📜 How to play')),
+    langButton());
+}
+
+
+/* ---------- قائمة اللعبة ---------- */
+function openMenu() {
+  const close = () => sheet.remove();
+  const isHost = state && state.me.id === state.hostId;
+  const canLeave = state && (isHost || ['lobby', 'ended'].includes(state.phase));
+  const leave = () => {
+    if (isHost && !confirm(L('أنت المضيف: خروجك ينهي الغرفة للجميع. متأكد؟', "You're the host: leaving ends the room for everyone. Sure?"))) return false;
+    act('leave');
+    return true;
+  };
+  const sheet = h('div', { class: 'sheet', onclick: (e) => e.target === sheet && close() },
+    h('div', { class: 'card' }, h('h2', null, L('ملف القضية', 'Case file')),
+      h('p', null, L('ليلاً تختار المافيا ضحية. نهاراً يتناقش الجميع ويصوّتون لطرد مشتبه به. يفوز المواطنون بطرد كل المافيا، وتفوز المافيا إذا ساوى عددها البقية.',
+        'At night the Mafia picks a victim. By day everyone discusses and votes to throw out a suspect. Citizens win by removing all the Mafia, and the Mafia wins when it equals the number of everyone else.')),
+      Object.values(ROLES).map(([icon, title, text]) => h('details', null, h('summary', null, `${icon} ${title}`), h('p', null, text))),
+      h('button', { class: 'ghost', onclick: (e) => { e.target.textContent = document.body.parentElement.classList.toggle('calm') ? L('تشغيل الحركات', 'Turn animations on') : L('إيقاف الحركات', 'Turn animations off'); } }, document.documentElement.classList.contains('calm') ? L('تشغيل الحركات', 'Turn animations on') : L('إيقاف الحركات', 'Turn animations off')),
+      h('button', { class: 'ghost', onclick: (e) => { const m = sfx.toggle(); e.target.textContent = m ? L('🔇 الصوت متوقف', '🔇 Sound off') : L('🔊 الصوت يعمل', '🔊 Sound on'); } }, sfx.muted ? L('🔇 الصوت متوقف', '🔇 Sound off') : L('🔊 الصوت يعمل', '🔊 Sound on')),
+      langButton(() => { close(); openMenu(); }),
+      canLeave && h('button', { class: 'ghost', onclick: () => { if (leave()) close(); } }, isHost ? L('إنهاء الغرفة', 'End the room') : L('مغادرة الغرفة', 'Leave room')),
+      h('button', { onclick: close }, L('إغلاق', 'Close'))));
+  document.body.append(sheet);
+}
+
+function curtain(phase) {
+  const c = { reveal: ['✉️', L('وصلت بطاقتك', 'Your card is here')], night: ['🌙', L('حلّ الليل', 'Night falls')], day: ['🌅', L('طلع الصباح', 'Morning has come')], vote: ['🗳️', L('وقت الحكم', 'Time to judge')], result: ['⚖️', L('صدر القرار', 'The verdict is in')], ended: ['🎭', L('انكشفت الأقنعة', 'Masks off')] }[phase];
+  if (!c) return;
+  if (phase === 'ended' && state.winner === 'jester') c.splice(0, 2, '🃏', L('ضحك الجوكر أخيراً', 'The Jester laughs last'));
+  const el = h('div', { class: `curtain ${phase}` }, h('b', null, c[0]), h('h1', null, c[1]));
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1800);
+}
+
+const screens = {
+  lobby() {
+    const s = state.settings;
+    const host = state.me.id === state.hostId;
+    const set = (k, v) => act('settings', { [k]: v });
+    const select = (label, key, options, fmt) => h('div', { class: 'setting wrap' }, label,
+      h('div', { class: 'chips' }, options.map((o) => h('button', { class: s[key] === o ? '' : 'ghost', disabled: !host, onclick: () => set(key, o) }, fmt ? fmt(o) : String(o)))));
+    const check = (label, key) => h('label', { class: 'setting' }, label,
+      h('input', { id: key, type: 'checkbox', checked: s[key], disabled: !host, onchange: (e) => set(key, e.target.checked) }));
+    const secs = (v) => (v < 60 ? `${v} ${L('ث', 's')}` : `${v / 60} ${L('د', 'm')}`);
+    const invite = async () => {
+      const web = location.protocol.startsWith('http');
+      const link = web ? `${location.href.split('?')[0]}?room=${state.code}` : '';
+      const text = `${L('انضم للعبة المافيا! الرمز', 'Join my Mafia game! Code')}: ${state.code}\n${link}`.trim();
+      try { await navigator.clipboard.writeText(text); toast(L('نُسخت الدعوة', 'Invite copied')); }
+      catch { toast(`${L('رمز الغرفة', 'Room code')}: ${state.code}`); } // الحافظة تحتاج HTTPS
+    };
+    const missing = state.min - state.players.length;
+    return [
+      h('h2', null, `${L('مجلس المدينة', 'Town council')} (${state.players.length})`),
+      state.public && h('p', { class: 'muted' }, L('🌍 غرفة عامة: يقدر أي لاعب ينضم', '🌍 Public room: anyone can join')),
+      grid({ empty: Math.max(0, missing), center: [h('small', null, L('رمز الغرفة', 'Room code')), h('div', { class: 'code' }, [...state.code].map((c, i) => h('span', { style: `--i:${i}` }, c))), h('button', { onclick: invite }, L('نسخ الدعوة', 'Copy invite'))] }),
+      host && h('div', { class: 'row', 'data-k': 'bots' },
+        h('button', { class: 'ghost', disabled: state.players.length >= 10, onclick: () => act('addBot') }, L('🤖 أضف روبوت', '🤖 Add a bot')),
+        state.players.some((p) => p.bot) && h('button', { class: 'ghost', onclick: () => act('kick', { id: state.players.findLast((p) => p.bot).id }) }, L('➖ أزل روبوت', '➖ Remove a bot'))),
+      host && state.players.some((p) => !p.online) && h('button', { class: 'ghost', onclick: () => state.players.filter((p) => !p.online).forEach((p) => act('kick', { id: p.id })) }, L('إزالة غير المتصلين', 'Remove offline players')),
+      h('div', { class: 'card', 'data-k': 'settings' }, h('h3', null, host ? L('الإعدادات', 'Settings') : L('الإعدادات (يضبطها المضيف)', 'Settings (set by the host)')),
+        select(L('عدد المافيا', 'Number of Mafia'), 'mafia', [1, 2, 3]),
+        check(L('🩺 الطبيب', '🩺 Doctor'), 'doctor'), check(L('🕵️ المحقق', '🕵️ Detective'), 'detective'), check(L('🕶️ الجاسوس', '🕶️ Spy'), 'spy'), check(L('🃏 الجوكر', '🃏 Jester'), 'jester'),
+        check(L('🔫 القنّاص', '🔫 Vigilante'), 'vigilante'), check(L('🎖️ العمدة', '🎖️ Mayor'), 'mayor'), check(L('🖋️ المزوّر', '🖋️ Framer'), 'framer'),
+        s.mafia + ['doctor', 'detective', 'spy', 'jester', 'vigilante', 'mayor', 'framer'].filter((k) => s[k]).length > Math.max(state.players.length, state.min) && h('p', { class: 'muted' }, L('الأدوار المختارة أكثر من اللاعبين، فلن يظهر بعضها.', 'More roles are selected than there are players, so some will be left out.')),
+        select(L('مدة الليل', 'Night length'), 'nightTime', [30, 45, 60, 90], secs),
+        select(L('مدة النقاش', 'Discussion length'), 'dayTime', [60, 120, 180, 300], secs),
+        select(L('مدة التصويت', 'Voting length'), 'voteTime', [30, 45, 60, 90], secs),
+        check(L('تصويت سري', 'Secret vote'), 'secretVote'), check(L('شات نصي', 'Text chat'), 'chat')),
+      s.chat && chatBox(state.chat, L('الشات', 'Chat'), true),
+      host ? h('button', { disabled: missing > 0, onclick: () => act('start') }, missing > 0 ? L(`بانتظار ${missing} لاعبين`, `Waiting for ${missing} more player${missing === 1 ? '' : 's'}`) : L('بدء اللعبة', 'Start game'))
+        : h('p', { class: 'muted' }, L('بانتظار المضيف لبدء اللعبة…', 'Waiting for the host to start…')),
+      host && h('p', { class: 'muted' }, L('📱 جوالك هو خادم الغرفة: لا تغلق الصفحة ولا تحدّثها.', "📱 Your phone is the room's server: don't close or refresh this page.")),
+      leaveButton(),
+    ];
+  },
+
+  reveal() {
+    return [
+      topBar(L('بطاقتك السرية', 'Your secret card')),
+      h('p', { class: 'muted' }, L('تأكد أن لا أحد ينظر إلى شاشتك.', 'Make sure no one is looking at your screen.')),
+      roleCard(),
+      h('button', { disabled: state.me.ready, onclick: () => act('ready') }, state.me.ready ? `${L('بانتظار البقية', 'Waiting for the others')} (${state.readyCount}/${state.players.length})` : L('جاهز', 'Ready')),
+    ];
+  },
+
+  night() {
+    const { role, alive, id } = state.me;
+    const out = [topBar(`🌙 ${L('الليلة', 'Night')} ${state.round}`)];
+    const pick = (target) => act('night', { target });
+    const mine = state.players.find((p) => p.id === state.myPick);
+    if (!alive) out.push(h('h2', null, L('أنت خارج اللعبة 👻', "You're out of the game 👻")), grid());
+    else if (!nightOpen) {
+      // نفس الغطاء لكل الأدوار (حتى المواطن) حتى لا يعرف الجالس بجنبك شيئاً
+      out.push(h('button', { class: 'shield', 'data-k': 'shield', onclick: () => { nightOpen = true; render(); } },
+        h('span', { class: 'hero' }, '🌙'), h('b', null, L('اضغط لكشف مهمتك الليلية', 'Tap to reveal your night action')), h('small', null, L('تأكد أن لا أحد ينظر إلى شاشتك', 'Make sure no one is looking'))));
+      return out;
+    }
+    else if (role === 'mafia') {
+      const count = (p) => {
+        const n = Object.values(state.mafiaVotes).filter((t) => t === p.id).length;
+        return n ? `🎯 ${n}` : '';
+      };
+      out.push(h('h2', null, L('اختاروا الضحية', 'Choose your victim')), h('p', { class: 'muted' }, L('عند التعادل تُختار الضحية عشوائياً بين المتعادلين.', 'If there is a tie, the victim is picked at random from the tied players.')),
+        grid({ pick, selected: state.myPick, canPick: (p) => !isTeam(p.role), note: count }),
+        chatBox(state.mafiaChat, L('همس المافيا', 'Mafia whispers'), true));
+    } else if (role === 'doctor') {
+      out.push(h('h2', null, mine ? `${L('تحمي الليلة', 'Protecting tonight')}: ${mine.name}` : L('من تحمي الليلة؟', 'Who will you protect tonight?')),
+        grid({ pick, selected: state.myPick, canPick: (p) => p.id !== id || !state.selfSaveUsed }), changeHint());
+    } else if (role === 'spy') {
+      out.push(h('h2', null, L('من تريد كشف دوره؟', 'Whose role do you want to reveal?')),
+        grid({ pick, selected: state.myPick, canPick: (p) => p.id !== id }), changeHint(true),
+        chatBox(state.mafiaChat, L('همس المافيا', 'Mafia whispers'), true));
+    } else if (role === 'detective') {
+      out.push(h('h2', null, L('ممن تتحقق؟', 'Who will you investigate?')),
+        grid({ pick, selected: state.myPick, canPick: (p) => p.id !== id }), changeHint(true));
+    } else if (role === 'framer') {
+      out.push(h('h2', null, L('من تلفّق له التهمة؟', 'Who will you frame?')),
+        grid({ pick, selected: state.myPick, canPick: (p) => !isTeam(p.role) }), changeHint(),
+        chatBox(state.mafiaChat, L('همس المافيا', 'Mafia whispers'), true));
+    } else if (role === 'vigilante' && !state.shotUsed) {
+      out.push(h('h2', null, L('رصاصة واحدة… من تستهدف؟', 'One bullet… who is it for?')),
+        grid({ pick, selected: state.myPick, canPick: (p) => p.id !== id }),
+        h('button', { class: state.myPick === 'hold' ? '' : 'ghost', onclick: () => pick('hold') }, L('لن أطلق الليلة', 'Hold fire tonight')), changeHint());
+    } else {
+      out.push(h('div', { class: 'hero' }, '😴'), h('h2', null, L('المدينة نائمة… انتظر بزوغ الفجر', 'The town is asleep… wait for dawn')));
+    }
+    if (alive) out.splice(1, 0, h('button', { class: 'ghost', 'data-k': 'cover', onclick: () => { nightOpen = showRole = false; render(); } }, L('🙈 غطِّ الشاشة', '🙈 Cover the screen')));
+    out.push(roleCard());
+    return out;
+  },
+
+  day() {
+    return [
+      topBar(`☀️ ${L('النهار', 'Day')} ${state.round}`),
+      state.announcement && h('div', { class: `card announce ${state.announcement.type}` }, announcementText(state.announcement)),
+      !state.me.alive && h('p', { class: 'muted' }, L('أنت خارج اللعبة، شاهد بصمت 👻', "You're out. Watch in silence 👻")),
+      mayorNotice(),
+      findings(),
+      grid({ center: h('div', { class: 'hero' }, '☀️') }),
+      state.settings.chat && chatBox(state.chat, L('النقاش', 'Discussion'), state.me.alive),
+      roleCard(),
+      !showRole && h('p', { class: 'muted' }, L('نتائج ليلتك (إن وُجدت) تظهر عند إظهار دورك.', 'Your night results, if any, appear when you show your role.')),
+      state.me.id === state.hostId && h('button', { class: 'ghost', onclick: () => act('skipDay') }, L('إنهاء النقاش وبدء التصويت', 'End discussion and start voting')),
+    ];
+  },
+
+  vote() {
+    const pick = (target) => act('vote', { target });
+    const aliveCount = state.players.filter((p) => p.alive).length;
+    const votesFor = (p) => {
+      if (!state.votes) return '';
+      const n = Object.entries(state.votes).reduce((sum, [v, t]) => sum + (t === p.id ? (v === state.mayorId ? 2 : 1) : 0), 0);
+      return n ? `🗳️ ${n}` : '';
+    };
+    return [
+      topBar(L('🗳️ التصويت', '🗳️ Voting')),
+      h('p', { class: 'muted' }, L(`صوّت ${state.votedCount} من ${aliveCount}. يمكنك تغيير صوتك قبل اكتمال الأصوات.`, `${state.votedCount} of ${aliveCount} voted. You can change your vote until everyone has voted.`)),
+      grid({ center: h('div', { class: 'hero' }, '⚖️'), pick: state.me.alive && pick, selected: state.myPick, canPick: (p) => p.id !== state.me.id, note: votesFor }),
+      state.me.alive && h('button', { class: state.myPick === 'skip' ? '' : 'ghost', onclick: () => pick('skip') }, L('تخطي', 'Skip')),
+      mayorNotice(),
+      roleCard(),
+      findings(),
+      state.settings.chat && chatBox(state.chat, L('النقاش', 'Discussion'), state.me.alive),
+    ];
+  },
+
+  result() {
+    const r = state.result;
+    const name = (t) => (t.skip ? L('تخطي', 'Skip') : t.name);
+    const [icon, text] = {
+      out: () => ['⚖️', L(`طُرد «${r.outName}» وكان دوره: ${ROLES[r.outRole][0]} ${ROLES[r.outRole][1]}`, `“${r.outName}” was voted out. Their role: ${ROLES[r.outRole][0]} ${ROLES[r.outRole][1]}`)],
+      tie: () => ['⚔️', L(`تعادل بين ${r.tied.map(name).join(' و')}! انقسمت المدينة ولم يُطرد أحد.`, `A tie between ${r.tied.map(name).join(' and ')}! The town is split and no one leaves.`)],
+      skip: () => ['🕊️', L('التخطي حصد أكثر الأصوات. لا إعدام اليوم.', 'Skip got the most votes. No one is thrown out today.')],
+      none: () => ['😶', L('لم يصوّت أحد! ضاعت الفرصة والقاتل يبتسم.', 'Nobody voted! The chance is gone and the killer is smiling.')],
+    }[r.reason]();
+    return [
+      topBar(L('نتيجة التصويت', 'Vote result')),
+      h('div', { class: 'hero' }, icon),
+      h('div', { class: `card announce ${r.outId ? 'death' : ''}` }, text),
+      r.tally.length > 0 && h('div', { class: 'card' }, r.tally.map((t) => h('div', { class: 'setting' }, h('span', null, name(t)), h('b', null, String(t.count)))),
+        r.ballots && r.ballots.map((b) => h('small', null, h('bdi', null, b.voter), b.double ? ' 🎖️×2' : '', L(' ← ', ' → '), h('bdi', null, b.skip ? L('تخطي', 'Skip') : b.target)))),
+    ];
+  },
+
+  ended() {
+    const title = { citizens: L('🎉 فاز المواطنون', '🎉 Citizens win'), mafia: L('🔪 فازت المافيا', '🔪 Mafia wins'), jester: L('🃏 فاز الجوكر', '🃏 Jester wins') }[state.winner];
+    return [
+      state.winner === 'jester' ? jesterWin() : h('h1', null, title),
+      state.winner !== 'jester' && state.result?.outName && h('p', { class: 'muted' }, `${L('آخر المطرودين', 'Last voted out')}: ${state.result.outName}`),
+      state.announcement && h('p', { class: 'muted' }, announcementText(state.announcement)),
+      h('div', { class: 'card' }, state.players.map((p) => h('div', { class: 'setting' },
+        h('span', null, `${p.alive ? '' : '💀 '}${p.name}`), h('b', null, `${ROLES[p.role][0]} ${ROLES[p.role][1]}`)))),
+      state.me.id === state.hostId ? h('button', { onclick: () => act('again') }, L('لعب جولة جديدة بنفس اللاعبين', 'Play again with the same players'))
+        : h('p', { class: 'muted' }, L('بانتظار المضيف لجولة جديدة…', 'Waiting for the host to start a new round…')),
+      leaveButton(),
+    ];
+  },
+};
+
+function jesterWin() {
+  const r = state.result;
+  return h('div', { class: 'card jester-win', 'data-k': 'jester' },
+    Array.from({ length: 18 }, (_, i) => h('s', { 'aria-hidden': 'true', style: `left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.23}s;background:hsl(${i * 47} 85% 62%)` })),
+    h('div', { class: 'hero' }, '🃏'),
+    h('h1', null, L('فاز الجوكر!', 'The Jester wins!')),
+    h('h2', null, L(`«${r.outName}» خدعكم جميعاً`, `“${r.outName}” fooled you all`)),
+    h('p', null, L('أردتم إعدامه… وهذا بالضبط ما أراده.', 'You wanted them gone… which is exactly what they wanted.')),
+    r.ballots && h('p', null, L('وقعوا في الفخ: ', 'Fell for it: '), r.ballots.filter((b) => b.target === r.outName).map((b) => b.voter).join(L('، ', ', '))));
+}
+
+function leaveButton() {
+  const host = state.me.id === state.hostId;
+  return h('button', { class: 'ghost', onclick: () => {
+    if (!host || confirm(L('أنت المضيف: خروجك ينهي الغرفة للجميع. متأكد؟', "You're the host: leaving ends the room for everyone. Sure?"))) act('leave');
+  } }, host ? L('إنهاء الغرفة', 'End the room') : L('مغادرة الغرفة', 'Leave room'));
+}
+
+const changeHint = (morning) => h('p', { class: 'muted' }, morning
+  ? L('يمكنك تغيير اختيارك حتى ينتهي الليل، وتظهر النتيجة صباحاً.', 'You can change your pick until the night ends. The result arrives in the morning.')
+  : L('يمكنك تغيير اختيارك حتى ينتهي الليل.', 'You can change your pick until the night ends.'));
+
+function mayorNotice() {
+  const m = state.players.find((p) => p.id === state.mayorId);
+  return m && h('div', { class: 'card announce', 'data-k': 'mayor' }, L(`🎖️ «${m.name}» هو العمدة، وصوته بصوتين.`, `🎖️ “${m.name}” is the Mayor. Their vote counts twice.`));
+}
+
+// سجل المحقق مخفي مع البطاقة
+function findings() {
+  if (showRole && state.spyFindings?.length) {
+    return h('div', { class: 'card', 'data-k': 'findings' }, h('h3', null, L('سجل كشوفاتك', 'Your reveals')),
+      state.spyFindings.map((f) => h('div', null, `${f.name}: ${ROLES[f.role][0]} ${ROLES[f.role][1]}`)));
+  }
+  if (!showRole || !state.findings?.length) return null;
+  return h('div', { class: 'card', 'data-k': 'findings' }, h('h3', null, L('سجل تحقيقاتك', 'Your investigations')),
+    state.findings.map((f) => h('div', null, `${f.name}: ${f.mafia ? L('مافيا 🔪', 'Mafia 🔪') : L('بريء ✅', 'Innocent ✅')}`)));
+}
+
+function render() {
+  const phase = state.phase;
+  const changed = lastScreen !== phase;
+  // نحفظ ما يكتبه اللاعب عند الانتقال لمرحلة جديدة
+  const old = document.getElementById('chatInput');
+  const draft = old?.value || '';
+  const focused = old && document.activeElement === old;
+  const caret = focused ? [old.selectionStart, old.selectionEnd] : null;
+  const log = document.querySelector('.log');
+  const atBottom = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  const y = scrollY;
+  document.body.className = ['night', 'reveal'].includes(phase) ? 'night' : phase === 'day' ? 'day' : ['vote', 'result'].includes(phase) ? 'trial' : 'dusk';
+  const nodes = screens[phase]().filter(Boolean);
+  if (changed) {
+    curtain(phase);
+    if (phase === 'lobby') fallen.clear();
+    app.className = 'enter';
+    app.replaceChildren(...nodes);
+    const input = document.getElementById('chatInput');
+    if (input) {
+      input.value = draft;
+      if (focused) { input.focus({ preventScroll: true }); try { input.setSelectionRange(...caret); } catch { /* لا شيء */ } }
+    }
+    scrollTo(0, 0);
+    navigator.vibrate?.(150);
+    phaseSound();
+    lastScreen = phase;
+  } else {
+    patchChildren(app, nodes);
+    scrollTo(0, y);
+  }
+  if (atBottom || changed) document.querySelectorAll('.log').forEach((l) => { l.scrollTop = l.scrollHeight; });
+}
+
+/* ---------- رسم المشهد مرة واحدة (بدون صور خارجية) ---------- */
+function buildScene() {
+  let seed = 11;
+  const rand = (a, b) => { seed = (seed * 16807) % 2147483647; return Math.round(a + (seed / 2147483647) * (b - a)); };
+  const arch = (x, y, w, h, cls) => `<path class="${cls}" d="M${x} ${y + h}V${y + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y + h}z"/>`;
+  const palm = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="l2" d="M-4 0Q2-45 8-88l6 1Q8-44 6 0z"/>` +
+    ['q-30-22-55 8q28-12 55-2', 'q-22-38-52-30q30 6 48 34', 'q4-38 34-42q-22 18-28 44', 'q32-24 56 2q-30-10-54 4', 'q30-4 42 28q-18-20-44-22'].map((d) => `<path class="l2" d="M11-88${d}z"/>`).join('') + '</g>';
+  let town = '';
+  [[100, 190, 46, 90], [70, 140, 56, 104], [38, 88, 64, 120]].forEach(([low, high, narrow, wide], layer) => {
+    for (let x = -30; x < 1230;) {
+      const w = rand(narrow, wide), h = rand(low, high), y = 300 - h, kind = rand(0, 5);
+      town += `<rect class="l${layer}" x="${x}" y="${y}" width="${w + 1}" height="${h}"/>`;
+      if (kind === 0) town += `<path class="l${layer}" d="M${x + w * 0.18} ${y}a${w * 0.32} ${w * 0.3} 0 0 1 ${w * 0.64} 0z"/><rect class="l${layer}" x="${x + w / 2 - 1}" y="${y - w * 0.3 - 9}" width="2" height="11"/>`;
+      else if (kind === 1) { // برج الهواء (البارجيل)
+        const t = x + w * 0.3, tw = w * 0.4;
+        town += `<rect class="l${layer}" x="${t}" y="${y - 34}" width="${tw}" height="35"/><rect class="l${layer}" x="${t - 3}" y="${y - 38}" width="${tw + 6}" height="5"/>` +
+          [0.2, 0.55].map((o) => arch(t + tw * o, y - 27, tw * 0.22, 19, `l${Math.max(0, layer - 1)}`)).join('');
+      } else for (let c = x; c + 9 <= x + w; c += 13) town += `<path class="l${layer}" d="M${c} ${y}l4.5-8 4.5 8z"/>`;
+      for (let wy = y + 14; wy < 270; wy += 30) for (let wx = x + 10; wx < x + w - 14; wx += 22) {
+        if (rand(0, 9) < (layer === 2 ? 3 : 2)) town += arch(wx, wy, 8 + layer, 13 + layer * 2, rand(0, 4) ? 'w' : 'w blink').replace('/>', ` style="animation-delay:-${rand(0, 12)}s"/>`);
+      }
+      x += w + rand(0, layer === 2 ? 14 : 4);
+    }
+    if (layer === 1) town += palm(455, 262, 0.95) + palm(1010, 270, 1.1) + palm(120, 268, 1);
+  });
+  town += palm(408, 302, 1.15) + palm(792, 304, 1.35) + palm(60, 304, 1.2);
+  const stars = Array.from({ length: 110 }, (_, i) => `<circle class="${i % 4 ? '' : 'tw'}" cx="${rand(0, 1000) / 10}%" cy="${rand(0, 1000) / 10}%" r="${i % 13 ? rand(5, 11) / 10 : 1.8}" style="animation-delay:-${rand(0, 30) / 10}s"/>`).join('');
+  const clouds = [[12, 0, 80], [27, 34, 96], [44, 58, 76]].map(([top, delay, dur]) => `<i class="cloud" style="top:${top}%;left:0;animation-delay:-${delay}s;animation-duration:${dur}s"></i>`).join('');
+  const sparks = Array.from({ length: 14 }, (_, i) => `<i class="spark" style="left:${(i * 29 + rand(0, 8)) % 100}%;animation-delay:-${rand(0, 180) / 10}s;animation-duration:${rand(11, 20)}s"></i>`).join('');
+  document.getElementById('scene').innerHTML = ['dusk', 'night', 'day', 'trial'].map((t) => `<i class="sky ${t}"></i>`).join('') +
+    `<svg class="stars">${stars}</svg><i class="shoot"></i><i class="orb"></i>${clouds}` +
+    '<svg class="birds" viewBox="0 0 90 40"><path d="M4 20q7-8 13 0q6-8 13 0M40 8q6-7 11 0q5-7 11 0M52 32q5-6 10 0q5-6 10 0"/></svg>' +
+    `<svg class="town" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">${town}</svg><i class="mist"></i>${sparks}`;
+}
+buildScene();
+
+home();
+socket.start();
+addEventListener('beforeunload', (e) => { if (state) e.preventDefault(); });
+</script>
+</body>
+</html>
